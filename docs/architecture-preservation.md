@@ -10,7 +10,7 @@
 ## Şehir fırsatları
 - Kullanıcılar Keşfet > Fırsatlar sekmesinden yayındaki fırsatları okuyabilir.
 - Yeni fırsat ekleme/düzenleme/silme yalnızca Supabase Auth `app_metadata.role = 'admin'` yetkisiyle RLS tarafından kabul edilir. Ekrandaki gizleme yalnızca kullanıcı deneyimidir; asıl güvenlik veritabanı politikalarıdır.
-- BUGÜN yöneticisi `ssselimilhan@gmail.com` hesabına `role=admin` app metadata değeri atanmıştır. Yeni JWT almak için uygulamada oturumu kapatıp yeniden açmak gerekir.
+- Yönetici yetkisi Supabase Auth `app_metadata.role = 'admin'` üzerinden verilir. Sahiplik devrinde eski işletici hesabının yönetici rolü kaldırılmalı, yeni işletici hesabına bu rol atanmalıdır. Değişiklikten sonra yeni JWT alınması için uygulamada oturum kapatılıp yeniden açılmalıdır. Bu dokümanda yönetici e-posta adresi tutulmaz.
 - Fırsat tablosu: `public.offers`; güvenlik ve topluluk etkinliği tabloları: `supabase/migrations/011_city_offers_and_community_events.sql`.
 
 ## Birlikte etkinlik / davet
