@@ -34,6 +34,17 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "environment"
+    productFlavors {
+        create("production") {
+            dimension = "environment"
+        }
+        create("offlineTest") {
+            dimension = "environment"
+            applicationIdSuffix = ".test"
+        }
+    }
+
     signingConfigs {
         create("release") {
             if (hasReleaseSigning) {
