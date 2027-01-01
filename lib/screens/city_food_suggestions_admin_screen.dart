@@ -14,15 +14,38 @@ class _CityFoodSuggestionsAdminScreenState extends State<CityFoodSuggestionsAdmi
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try { final data = await _db.from('city_food_suggestions').select('id,city,food_name,note,created_at').eq('status','pending').order('created_at'); if (mounted) setState(() => _rows = data.whereType<Map<String,dynamic>>().toList()); }
-    catch (_) { if (mounted) setState(() => _error = 'Öneriler yüklenemedi. 113 numaralı migration ve yönetici iznini kontrol et.'); }
+    catch (_) { if (mounted) setState(() => _error = 'Öneriler yüklenemedi. 20270101000700 numaralı migration ve yönetici iznini kontrol et.'); }
     finally { if (mounted) setState(() => _loading = false); }
   }
   Future<void> _publish(Map<String,dynamic> row) async {
     try {
-      final last = await _db.from('city_foods').select('sort_order').eq('city',row['city']).order('sort_order',ascending:false).limit(1).maybeSingle();
-      final next = ((last?['sort_order'] as num?)?.toInt() ?? 0) + 1;
-      await _db.from('city_foods').insert({'city':row['city'],'name':row['food_name'],'short_description':row['note'],'sort_order':next,'is_active':true});
-      await _db.from('city_food_suggestions').update({'status':'reviewed'}).eq('id',row['id']);
+      final city = row['city']?.toString().trim() ?? '';
+      final foodName = row['food_name']?.toString().trim() ?? '';
+      final existing = await _db.from('city_foods')
+          .select('id')
+          .ilike('city', city)
+          .ilike('name', foodName)
+          .limit(1)
+          .maybeSingle();
+      if (existing == null) {
+        final last = await _db.from('city_foods')
+            .select('sort_order')
+            .ilike('city', city)
+            .order('sort_order', ascending: false)
+            .limit(1)
+            .maybeSingle();
+        final next = ((last?['sort_order'] as num?)?.toInt() ?? 0) + 1;
+        await _db.from('city_foods').insert({
+          'city': city,
+          'name': foodName,
+          'short_description': row['note'],
+          'sort_order': next,
+          'is_active': true,
+        });
+      }
+      await _db.from('city_food_suggestions')
+          .update({'status': 'reviewed'})
+          .eq('id', row['id']);
       _msg('Öneri yayımlandı.'); await _load();
     } catch (_) { _msg('Öneri yayımlanamadı. Kayıt ve yönetici izinlerini kontrol et.'); }
   }
