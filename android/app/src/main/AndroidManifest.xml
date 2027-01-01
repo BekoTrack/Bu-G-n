@@ -7,7 +7,7 @@
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
-        android:icon="@drawable/ic_bugun_launcher">
+        android:icon="@mipmap/ic_launcher">
 
         <activity
             android:name=".MainActivity"
