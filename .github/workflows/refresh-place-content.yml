@@ -6,7 +6,7 @@ on:
     branches:
       - main
   schedule:
-    - cron: "0 * * * *"
+    - cron: "0 */6 * * *"
 
 permissions:
   contents: read
@@ -21,11 +21,13 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CONTENT_REFRESH_SECRET: ${{ secrets.CONTENT_REFRESH_SECRET }}
         shell: bash
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+          set -euo pipefail
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] || [ -z "$CONTENT_REFRESH_SECRET" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in GitHub Actions secrets to enable the scheduled refresh."
+            echo "::warning::Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and CONTENT_REFRESH_SECRET in GitHub Actions secrets to enable the refresh."
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -33,16 +35,14 @@ jobs:
         if: steps.config.outputs.ready == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CONTENT_REFRESH_SECRET: ${{ secrets.CONTENT_REFRESH_SECRET }}
         shell: bash
         run: |
           set -euo pipefail
-          for batch in $(seq 1 10); do
-            echo "=== Content review batch $batch/10 ==="
-            curl --silent --show-error --fail-with-body \
-              --request POST "${SUPABASE_URL}/functions/v1/refresh-place-content" \
-              --header "Content-Type: application/json" \
-              --header "x-content-refresh-secret: ${SUPABASE_SERVICE_ROLE_KEY}" \
-              --data '{"limit":25}'
-            echo
-          done
+          response="$(curl --silent --show-error --fail-with-body \
+            --request POST "${SUPABASE_URL}/functions/v1/refresh-place-content" \
+            --header "Content-Type: application/json" \
+            --header "x-content-refresh-secret: ${CONTENT_REFRESH_SECRET}" \
+            --data '{"limit":25}')"
+          echo "$response"
+          echo "$response" | jq -e '.dry_run == false and (.processed | type == "number")' >/dev/null
