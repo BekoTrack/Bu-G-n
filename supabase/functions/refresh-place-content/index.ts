@@ -169,6 +169,31 @@ Deno.serve(async (req: Request) => {
         sourceTitle = typeof summary.title === "string" ? summary.title : candidate.title;
       }
 
+      const sourceLength = sourceText.trim().length;
+      if (sourceLength < 120) {
+        if (!dryRun) {
+          const { error: reviewError } = await client.from("places")
+            .update({ content_review_status: "needs_review" })
+            .eq("id", place.id);
+          results.push({
+            id: place.id,
+            status: reviewError ? "needs_review_update_failed" : "insufficient_source_text",
+            source: sourceUrl ?? undefined,
+            source_title: sourceTitle || undefined,
+          });
+        } else {
+          results.push({
+            id: place.id,
+            status: "insufficient_source_text",
+            source: sourceUrl ?? undefined,
+            source_title: sourceTitle || undefined,
+            source_text_length: sourceLength,
+            source_text_preview: sourceText.slice(0, 900),
+          });
+        }
+        continue;
+      }
+
       let shortDescription = sourceText.slice(0, 320);
       let longDescription = sourceText.slice(0, 1800);
       // Source discovery and AI summarization never constitute administrator approval.
@@ -220,6 +245,23 @@ Deno.serve(async (req: Request) => {
         results.push({ id: place.id, status: "dry_run_ready", source: sourceUrl ?? undefined, source_title: sourceTitle || undefined, source_fetch_status: sourceFetchStatus, source_text_length: sourceText.length, source_text_preview: sourceText.slice(0, 900), ai_status: aiStatus, short_description: shortDescription, long_description: longDescription });
         continue;
       }
+
+      // Never replace existing descriptions unless Gemini explicitly accepts
+      // the place/source match and returns both validated description fields.
+      if (aiStatus !== "accepted") {
+        const { error: reviewError } = await client.from("places")
+          .update({ content_review_status: "needs_review" })
+          .eq("id", place.id);
+        results.push({
+          id: place.id,
+          status: reviewError ? "needs_review_update_failed" : "needs_review",
+          source: sourceUrl ?? undefined,
+          source_title: sourceTitle || undefined,
+          ai_status: aiStatus,
+        });
+        continue;
+      }
+
       const now = new Date().toISOString();
       const { error: updateError } = await client.from("places").update({
         short_description: shortDescription,
