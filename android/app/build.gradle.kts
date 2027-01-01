@@ -36,6 +36,9 @@ android {
 
     flavorDimensions += "environment"
     productFlavors {
+        create("production") {
+            dimension = "environment"
+        }
         create("offlineTest") {
             dimension = "environment"
             applicationIdSuffix = ".test"
