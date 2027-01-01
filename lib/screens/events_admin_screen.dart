@@ -35,7 +35,7 @@ class _EventsAdminScreenState extends State<EventsAdminScreen> {
       final data = await _db.from('events').select('id,title,category,city,description,starts_at,ends_at,venue_name,venue_address,latitude,longitude,price_min,price_max,image_url,ticket_url,source_url,source_id,external_id,external_source,is_active,admin_managed,is_featured').order('is_featured',ascending:false).order('starts_at').limit(1000);
       if (mounted) setState(() { _rows=data.whereType<Map<String,dynamic>>().toList(); _loading=false; });
     } catch (_) {
-      if (mounted) setState(() { _loading=false; _error='Etkinlikler yüklenemedi. 112 numaralı Supabase migration uygulanmamış veya yönetici yetkisi eksik olabilir.'; });
+      if (mounted) setState(() { _loading=false; _error='Etkinlikler yüklenemedi. 20270101000600 numaralı Supabase migration uygulanmamış veya yönetici yetkisi eksik olabilir.'; });
     }
   }
   List<Map<String,dynamic>> get _visible {
@@ -104,7 +104,7 @@ class _EventsAdminScreenState extends State<EventsAdminScreen> {
         if(row==null){payload['admin_managed']=true;payload['external_source']='BUGÜN yönetici paneli';await _db.from('events').insert(payload);}
         else{await _db.from('events').update(payload).eq('id',row['id']).eq('admin_managed',true);}
         await _load();_msg(row==null?'Etkinlik eklendi.':'Etkinlik güncellendi.');
-      }catch(_){_msg('Kaydedilemedi. 112 numaralı migration ve zorunlu alanları kontrol et.');}
+      }catch(_){_msg('Kaydedilemedi. 20270101000600 numaralı migration ve zorunlu alanları kontrol et.');}
       finally{if(mounted)setState(()=>_saving=false);}
     }
     for(final x in c.values){x.dispose();}
