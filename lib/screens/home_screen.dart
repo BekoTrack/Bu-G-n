@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../models/event.dart';
 import '../models/place.dart';
@@ -14,6 +15,8 @@ import 'recommendation_screen.dart';
 import 'saved_screen.dart';
 import 'city_offers_screen.dart';
 import 'together_event_screen.dart';
+import 'calendar_screen.dart';
+import '../widgets/bugun_brand_logo.dart';
 
 enum EventPeriod {
   today,
@@ -397,6 +400,11 @@ class _HomeScreenState
 
   Widget _buildCurrentPage() {
     switch (_selectedIndex) {
+      case 0:
+        return Scaffold(
+          body: _buildHome(),
+          bottomNavigationBar: _buildBottomNavigationBar(),
+        );
       case 1:
         return Scaffold(
           body: ExploreScreen(
@@ -416,27 +424,30 @@ class _HomeScreenState
           bottomNavigationBar: _buildBottomNavigationBar(),
         );
       default:
-        return _buildHome();
+        return Scaffold(
+          body: _buildHome(),
+          bottomNavigationBar: _buildBottomNavigationBar(),
+        );
     }
   }
 
   Widget _buildBottomNavigationBar() {
     return NavigationBarTheme(
       data: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFDCEBFA),
+        backgroundColor: const Color(0xFFFFFAF4),
+        indicatorColor: const Color(0xFFFFD7B0),
         labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-            color: selected ? const Color(0xFF174F80) : Colors.black54,
+            color: selected ? const Color(0xFF9C4D1C) : Colors.black54,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? const Color(0xFF174F80) : Colors.black54,
+            color: selected ? const Color(0xFF9C4D1C) : Colors.black54,
             size: selected ? 25 : 23,
           );
         }),
@@ -473,38 +484,26 @@ class _HomeScreenState
   Widget _buildHome() {
     return Scaffold(
       backgroundColor:
-          const Color(0xFFF7F7F5),
-      appBar: AppBar(
+          const Color(0xFFFFF0DF),
+      appBar: BugunMainAppBar(
         backgroundColor:
-            const Color(0xFFF7F7F5),
-        surfaceTintColor:
-            Colors.transparent,
-        elevation: 0,
-        title: const Text(
-          'BUGÜN',
-          style: TextStyle(
-            fontSize: 27,
-            fontWeight:
-                FontWeight.w900,
-          ),
-        ),
+            const Color(0xFFFFF0DF),
+title: const BugunBrandLogo(),
         actions: [
-          IconButton(
+          BugunHeaderActionButton(
             tooltip: 'Şehir seç',
+            icon: Icons.location_city_outlined,
             onPressed: _chooseCity,
-            icon: const Icon(Icons.location_city_outlined),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: IconButton(
-              tooltip: 'Profil',
-              onPressed: () => setState(() => _selectedIndex = 3),
-              icon: const Icon(Icons.person_outline_rounded),
-            ),
+          BugunHeaderActionButton(
+            tooltip: 'Profil',
+            icon: Icons.person_outline_rounded,
+            onPressed: () => setState(() => _selectedIndex = 3),
           ),
         ],
       ),
       body: SafeArea(
+        top: false,
         child: RefreshIndicator(
           onRefresh: _loadHome,
           child: ListView(
@@ -513,23 +512,11 @@ class _HomeScreenState
             padding:
                 const EdgeInsets.fromLTRB(
               20,
-              4,
+              0,
               20,
               30,
             ),
             children: [
-              Text(
-                _selectedCity,
-                style:
-                    TextStyle(
-                  fontSize: 14,
-                  color:
-                      Colors.grey.shade600,
-                ),
-              ),
-              const SizedBox(
-                height: 15,
-              ),
               Text(
                 'Bugün $_selectedCity için\nne yapmak istersin?',
                 style:
@@ -545,6 +532,8 @@ class _HomeScreenState
                 height: 16,
               ),
               _buildCommunityShortcuts(),
+              const SizedBox(height: 8),
+              _buildCalendarShortcut(),
               const SizedBox(height: 16),
               _buildRecommendationButton(),
               const SizedBox(height: 22),
@@ -560,7 +549,6 @@ class _HomeScreenState
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }
 
@@ -587,16 +575,57 @@ class _HomeScreenState
         ),
         style:
             FilledButton.styleFrom(
-          backgroundColor:
-              Colors.black,
-          foregroundColor:
-              Colors.white,
+          backgroundColor: const Color(0xFFE97824),
+          foregroundColor: Colors.white,
           shape:
               RoundedRectangleBorder(
             borderRadius:
                 BorderRadius.circular(
               18,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildCalendarShortcut() {
+    return Material(
+      color: const Color(0xFFFFEAD5),
+      borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(15),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => const CalendarScreen(),
+          ),
+        ),
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 58),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: const Color(0xFF1268B3).withOpacity(0.18)),
+          ),
+          child: const Row(
+            children: [
+              Icon(Icons.calendar_month_outlined, size: 23, color: Color(0xFFFF8A3D)),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Takvimim',
+                  style: TextStyle(
+                    color: Color(0xFF174F80),
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, color: Color(0xFF6386A5)),
+            ],
           ),
         ),
       ),
@@ -652,8 +681,15 @@ class _HomeScreenState
     required String title,
     required VoidCallback onTap,
   }) {
+    final accent = title == 'Birlikte planla'
+        ? const Color(0xFFFF8A3D)
+        : const Color(0xFF1268B3);
+    final surface = title == 'Birlikte planla'
+        ? const Color(0xFFFFF5ED)
+        : const Color(0xFFFFEAD5);
+
     return Material(
-      color: Colors.white,
+      color: surface,
       borderRadius: BorderRadius.circular(15),
       child: InkWell(
         onTap: onTap,
@@ -663,20 +699,33 @@ class _HomeScreenState
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: accent.withOpacity(0.20)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(icon, size: 22),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: accent.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 22, color: accent),
+              ),
               const SizedBox(height: 8),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, height: 1.15),
+                style: const TextStyle(
+                  color: Color(0xFF174F80),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 11,
+                  height: 1.15,
+                ),
               ),
             ],
           ),
@@ -831,10 +880,7 @@ class _HomeScreenState
                 ),
         style:
             OutlinedButton.styleFrom(
-          backgroundColor:
-              selected
-                  ? Colors.black
-                  : Colors.white,
+          backgroundColor: selected ? const Color(0xFF1268B3) : Colors.white,
           foregroundColor:
               selected
                   ? Colors.white
@@ -843,9 +889,7 @@ class _HomeScreenState
               Colors.white,
           side:
               BorderSide(
-            color: selected
-                ? Colors.black
-                : Colors.grey.shade300,
+            color: selected ? const Color(0xFF1268B3) : Colors.grey.shade300,
           ),
           padding:
               EdgeInsets.zero,
@@ -916,173 +960,115 @@ class _HomeScreenState
   Widget _buildEventCard(
     Event event,
   ) {
-    final local =
-        event.startsAt.toLocal();
-
-    final day =
-        local.day.toString().padLeft(
-              2,
-              '0',
-            );
-
-    final month =
-        local.month.toString().padLeft(
-              2,
-              '0',
-            );
-
-    final hour =
-        local.hour.toString().padLeft(
-              2,
-              '0',
-            );
-
-    final minute =
-        local.minute.toString().padLeft(
-              2,
-              '0',
-            );
+    final imageUrl = event.imageUrl?.trim();
+    final dateText = DateFormat(
+      'd MMM · HH:mm',
+      'tr_TR',
+    ).format(event.startsAt.toLocal());
 
     return Container(
-      margin:
-          const EdgeInsets.only(
-        bottom: 10,
-      ),
-      decoration:
-          BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(
-          18,
-        ),
-        border:
-            Border.all(
-          color:
-              Colors.grey.shade200,
-        ),
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FAFE),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFF1268B3).withOpacity(0.16)),
       ),
       child: InkWell(
-        borderRadius:
-            BorderRadius.circular(
-          18,
-        ),
-        onTap:
-            () => _openEvent(
-          event,
-        ),
-        child:
-            Padding(
-          padding:
-              const EdgeInsets.all(
-            14,
-          ),
-          child:
-              Row(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => _openEvent(event),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
             children: [
               Container(
-                width: 58,
-                height: 58,
-                decoration:
-                    BoxDecoration(
-                  color:
-                      Colors.black,
-                  borderRadius:
-                      BorderRadius.circular(
-                    15,
-                  ),
+                width: 72,
+                height: 76,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child:
-                    Column(
-                  mainAxisAlignment:
-                      MainAxisAlignment
-                          .center,
-                  children: [
-                    Text(
-                      '$day.$month',
-                      style:
-                          const TextStyle(
-                        color:
-                            Colors.white,
-                        fontSize:
-                            13,
-                        fontWeight:
-                            FontWeight.w900,
+                child: imageUrl == null || imageUrl.isEmpty
+                    ? const Center(
+                        child: Icon(Icons.event_outlined, size: 30),
+                      )
+                    : Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Center(
+                          child: Icon(Icons.event_outlined, size: 30),
+                        ),
                       ),
-                    ),
-                    const SizedBox(
-                      height: 2,
-                    ),
-                    Text(
-                      '$hour:$minute',
-                      style:
-                          const TextStyle(
-                        color:
-                            Colors.white70,
-                        fontSize:
-                            10,
-                        fontWeight:
-                            FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
               ),
-              const SizedBox(
-                width: 12,
-              ),
+              const SizedBox(width: 12),
               Expanded(
-                child:
-                    Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            dateText,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey.shade700,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (event.isFeatured) ...[
+                          const SizedBox(width: 7),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF0E5),
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: const Text(
+                              'ÖNE ÇIKAN',
+                              style: TextStyle(
+                                color: Color(0xFFB85A18),
+                                fontSize: 8,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 5),
                     Text(
                       event.title,
                       maxLines: 2,
-                      overflow:
-                          TextOverflow
-                              .ellipsis,
-                      style:
-                          const TextStyle(
-                        fontSize:
-                            14,
-                        fontWeight:
-                            FontWeight.w900,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(
-                      height: 5,
-                    ),
+                    const SizedBox(height: 5),
                     Text(
                       [
                         event.category,
-                        if (event
-                                .venueName !=
-                            null)
+                        if (event.venueName != null &&
+                            event.venueName!.trim().isNotEmpty)
                           event.venueName!,
                       ].join(' · '),
                       maxLines: 2,
-                      overflow:
-                          TextOverflow
-                              .ellipsis,
-                      style:
-                          TextStyle(
-                        fontSize:
-                            10,
-                        color:
-                            Colors.grey
-                                .shade600,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.grey.shade600,
                       ),
                     ),
                   ],
                 ),
               ),
               const Icon(
-                Icons
-                    .chevron_right_rounded,
-                color:
-                    Colors.black38,
+                Icons.chevron_right_rounded,
+                color: Colors.black38,
               ),
             ],
           ),
@@ -1173,73 +1159,51 @@ class _HomeScreenState
     Place place,
   ) {
     return InkWell(
-      borderRadius:
-          BorderRadius.circular(
-        18,
-      ),
-      onTap:
-          () => _openPlace(
-        place,
-      ),
-      child:
-          Container(
-        padding:
-            const EdgeInsets.all(
-          14,
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => _openPlace(place),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8F2),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFFF8A3D).withOpacity(0.20)),
         ),
-        decoration:
-            BoxDecoration(
-          color:
-              Colors.white,
-          borderRadius:
-              BorderRadius.circular(
-            18,
-          ),
-          border:
-              Border.all(
-            color:
-                Colors.grey.shade200,
-          ),
-        ),
-        child:
-            Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
-          mainAxisAlignment:
-              MainAxisAlignment.center,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.place_outlined,
-              size: 26,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF8A3D).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Icon(
+                Icons.place_outlined,
+                size: 25,
+                color: Color(0xFFFF8A3D),
+              ),
             ),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             Text(
               place.name,
               maxLines: 2,
-              overflow:
-                  TextOverflow.ellipsis,
-              style:
-                  const TextStyle(
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF174F80),
                 fontSize: 14,
-                fontWeight:
-                    FontWeight.w900,
+                fontWeight: FontWeight.w900,
               ),
             ),
-            const SizedBox(
-              height: 5,
-            ),
+            const SizedBox(height: 5),
             Text(
               place.category,
               maxLines: 1,
-              overflow:
-                  TextOverflow.ellipsis,
-              style:
-                  TextStyle(
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
                 fontSize: 10,
-                color:
-                    Colors.grey.shade600,
+                color: Colors.grey.shade700,
               ),
             ),
           ],
