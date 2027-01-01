@@ -296,9 +296,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             '• Etkinlik, yer ve sinema bilgileri ilgili içerik sağlayıcılarından alınabilir. Harici bilet veya bilgi bağlantılarını açtığında ilgili hizmet sağlayıcının gizlilik koşulları geçerli olur.\n\n'
             'VERİLERİNİN KORUNMASI VE TALEPLER\n'
             '• Hesap ve profil verileri, uygulamanın çalışması için kullanılan Supabase hizmetlerinde işlenir. Bilgilerin reklam amacıyla satılmaz.\n'
-            '• Kişisel verilerinle ilgili bilgi, düzeltme veya silme talebi için sberkanilhan596@gmail.com adresinden bize ulaşabilirsin. Hesap silme talebini Profil bölümündeki “Hesabı ve verileri sil” seçeneğinden de başlatabilirsin.\n'
+            '• Kişisel verilerinle ilgili bilgi, düzeltme veya silme talebi için berkanilhan596@gmail.com adresinden bize ulaşabilirsin. Hesap silme talebini Profil bölümündeki “Hesabı ve verileri sil” seçeneğinden de başlatabilirsin.\n'
             '• Konum iznini cihaz ayarlarından istediğin zaman değiştirebilirsin.\n\n'
-            'Gizlilik soruların için: sberkanilhan596@gmail.com',
+            'Gizlilik soruların için: berkanilhan596@gmail.com',
           ),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('KAPAT'))],
