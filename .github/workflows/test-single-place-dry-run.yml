@@ -2,6 +2,9 @@ name: Test one place description (dry run only)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - release/bugun-safe-main-integration-2027-01-01
 
 permissions:
   contents: read
@@ -39,6 +42,8 @@ jobs:
             .dry_run == true and
             .updated == 0 and
             .processed == 1 and
-            (.results[0].id == "3c52a76e-70ef-4316-b05e-95e06976971c")
+            (.results[0].id == "3c52a76e-70ef-4316-b05e-95e06976971c") and
+            (.results[0].ai_status != "missing_api_key") and
+            ((.results[0].ai_status | startswith("http_error_")) | not)
           ' >/dev/null
           echo "::notice::Single-record dry-run completed. No place row was updated."
