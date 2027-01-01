@@ -227,13 +227,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _contactUs() async {
-    await _openWebPage('mailto:ssselimilhan@gmail.com?subject=BUG%C3%9CN%20-%20Bize%20ula%C5%9F%C4%B1n');
+    await _openWebPage('mailto:berkanilhan596@gmail.com?subject=BUG%C3%9CN%20-%20Bize%20ula%C5%9F%C4%B1n');
   }
 
   Future<void> _requestAccountDeletion() async {
     final user = _client.auth.currentUser;
     if (user == null) {
-      await _openWebPage('https://ssselimilhan-cell.github.io/Bu-G-n/account-deletion.html');
+      await _openWebPage('https://bekotrack.github.io/Bu-G-n/account-deletion.html');
       return;
     }
     final confirmed = await showDialog<bool>(
@@ -249,7 +249,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (confirmed != true || !mounted) return;
     final email = Uri.encodeComponent(user.email ?? '');
-    await _openWebPage('mailto:ssselimilhan@gmail.com?subject=BUG%C3%9CN%20hesap%20ve%20veri%20silme%20talebi&body=Merhaba%2C%0A%0ABUG%C3%9CN%20hesab%C4%B1m%C4%B1n%20ve%20ili%C5%9Fkili%20verilerimin%20silinmesini%20talep%20ediyorum.%0A%0AHesab%C4%B1mda%20kulland%C4%B1%C4%9F%C4%B1m%20e-posta%20adresi%3A%20$email%0A');
+    await _openWebPage('mailto:berkanilhan596@gmail.com?subject=BUG%C3%9CN%20hesap%20ve%20veri%20silme%20talebi&body=Merhaba%2C%0A%0ABUG%C3%9CN%20hesab%C4%B1m%C4%B1n%20ve%20ili%C5%9Fkili%20verilerimin%20silinmesini%20talep%20ediyorum.%0A%0AHesab%C4%B1mda%20kulland%C4%B1%C4%9F%C4%B1m%20e-posta%20adresi%3A%20$email%0A');
   }
 
   void _showAboutAndSources() {
@@ -303,9 +303,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             '• Etkinlik, yer ve sinema bilgileri ilgili içerik sağlayıcılarından alınabilir. Harici bilet veya bilgi bağlantılarını açtığında ilgili hizmet sağlayıcının gizlilik koşulları geçerli olur.\n\n'
             'VERİLERİNİN KORUNMASI VE TALEPLER\n'
             '• Hesap ve profil verileri, uygulamanın çalışması için kullanılan Supabase hizmetlerinde işlenir. Bilgilerin reklam amacıyla satılmaz.\n'
-            '• Kişisel verilerinle ilgili bilgi, düzeltme veya silme talebi için sssselimilhan@gmail.com adresinden bize ulaşabilirsin. Hesap silme talebini Profil bölümündeki “Hesabı ve verileri sil” seçeneğinden de başlatabilirsin.\n'
+            '• Kişisel verilerinle ilgili bilgi, düzeltme veya silme talebi için sberkanilhan596@gmail.com adresinden bize ulaşabilirsin. Hesap silme talebini Profil bölümündeki “Hesabı ve verileri sil” seçeneğinden de başlatabilirsin.\n'
             '• Konum iznini cihaz ayarlarından istediğin zaman değiştirebilirsin.\n\n'
-            'Gizlilik soruların için: sssselimilhan@gmail.com',
+            'Gizlilik soruların için: sberkanilhan596@gmail.com',
           ),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('KAPAT'))],
@@ -546,7 +546,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onTap: _contactUs,
                   ),
                   const SizedBox(height: 10),
-                  _settingCard(icon: Icons.open_in_browser_rounded, title: 'Web üzerinden hesap silme', subtitle: 'Hesap silme talebi sayfasını aç', onTap: () => _openWebPage('https://ssselimilhan-cell.github.io/Bu-G-n/account-deletion.html')),
+                  _settingCard(icon: Icons.open_in_browser_rounded, title: 'Web üzerinden hesap silme', subtitle: 'Hesap silme talebi sayfasını aç', onTap: () => _openWebPage('https://bekotrack.github.io/Bu-G-n/account-deletion.html')),
                   const SizedBox(height: 10),
                   _settingCard(icon: Icons.delete_outline_rounded, title: 'Hesabı ve verileri sil', subtitle: 'Hesap ve ilişkili verilerin silinmesini talep et', onTap: _requestAccountDeletion),
                   const SizedBox(height: 22),
@@ -648,7 +648,7 @@ class _AccountDialogState extends State<_AccountDialog> {
           email: _email.text.trim(),
           password: _password.text,
           emailRedirectTo:
-              'https://ssselimilhan-cell.github.io/Bu-G-n/auth-confirmed.html',
+              'https://bekotrack.github.io/Bu-G-n/auth-confirmed.html',
           data: {'display_name': _name.text.trim()},
         );
         final user = response.user;
@@ -721,7 +721,7 @@ class _AccountDialogState extends State<_AccountDialog> {
         type: OtpType.signup,
         email: email,
         emailRedirectTo:
-            'https://ssselimilhan-cell.github.io/Bu-G-n/auth-confirmed.html',
+            'https://bekotrack.github.io/Bu-G-n/auth-confirmed.html',
       );
       if (mounted) {
         setState(() => _error =
