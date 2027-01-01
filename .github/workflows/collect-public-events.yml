@@ -1,14 +1,17 @@
 name: BUGUN Public Event Collector
 
+# Scheduled collection is paused until the required source record is present
+# in the transferred Supabase project. Keep manual dispatch for controlled tests.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "20 3 * * *"
+
+permissions:
+  contents: read
 
 jobs:
   collect:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
       - name: Repository checkout
         uses: actions/checkout@v4
@@ -23,9 +26,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Check collector configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL" || { echo "::error::SUPABASE_URL secret is missing"; exit 1; }
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "::error::SUPABASE_SERVICE_ROLE_KEY secret is missing"; exit 1; }
+
       - name: Collect Devlet Tiyatroları
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          python scripts/collectors/devlet_tiyatrolari.py
+        run: python scripts/collectors/devlet_tiyatrolari.py
