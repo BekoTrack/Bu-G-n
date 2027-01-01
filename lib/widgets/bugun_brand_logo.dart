@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Uses the original BUGÜN wordmark asset without color filters.
+/// Uses the original BUGÜN wordmark when the image asset is present.
+/// A branded text-and-star fallback keeps headers readable when it is absent.
 class BugunBrandLogo extends StatelessWidget {
   final double width;
   final double height;
@@ -17,6 +18,7 @@ class BugunBrandLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageWidth = fontSize == null ? width : fontSize! * 8.8;
     final imageHeight = fontSize == null ? height : fontSize! * 4.1;
+    final textSize = fontSize ?? 30;
     return Semantics(
       label: 'BUGÜN',
       image: true,
@@ -30,13 +32,26 @@ class BugunBrandLogo extends StatelessWidget {
           fit: BoxFit.contain,
           alignment: Alignment.centerLeft,
           filterQuality: FilterQuality.high,
-          errorBuilder: (context, error, stackTrace) => const Text(
-            'BUGÜN',
-            style: TextStyle(
-              color: Color(0xFF263B50),
-              fontSize: 30,
-              fontWeight: FontWeight.w900,
-            ),
+          errorBuilder: (context, error, stackTrace) => Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.star_rounded,
+                color: const Color(0xFFE97824),
+                size: textSize * 1.25,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                'BUGÜN',
+                style: TextStyle(
+                  color: const Color(0xFF263B50),
+                  fontSize: textSize,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.1,
+                ),
+              ),
+            ],
           ),
         ),
       ),
