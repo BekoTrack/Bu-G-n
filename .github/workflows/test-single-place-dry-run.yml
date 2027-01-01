@@ -43,7 +43,7 @@ jobs:
             .updated == 0 and
             .processed == 1 and
             (.results[0].id == "3c52a76e-70ef-4316-b05e-95e06976971c") and
-            (.results[0].ai_status != "missing_api_key") and
-            ((.results[0].ai_status | startswith("http_error_")) | not)
+            (.results[0].status == "insufficient_source_text") and
+            (.results[0].source_text_length < 120)
           ' >/dev/null
-          echo "::notice::Single-record dry-run completed. No place row was updated."
+          echo "::notice::Insufficient-source safety test completed. Existing descriptions were not changed."
