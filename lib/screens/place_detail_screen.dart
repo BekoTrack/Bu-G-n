@@ -100,10 +100,10 @@ class _PlaceDetailScreenState
       'Şehir: ${place.city}',
       if (place.address != null && place.address!.trim().isNotEmpty)
         'Adres: ${place.address}',
-      if (place.shortDescription != null && place.shortDescription!.trim().isNotEmpty)
+      if (place.displayShortDescription != null && place.displayShortDescription!.trim().isNotEmpty)
         '',
-      if (place.shortDescription != null && place.shortDescription!.trim().isNotEmpty)
-        place.shortDescription!.trim(),
+      if (place.displayShortDescription != null && place.displayShortDescription!.trim().isNotEmpty)
+        place.displayShortDescription!.trim(),
       if (place.website != null && place.website!.trim().isNotEmpty)
         '',
       if (place.website != null && place.website!.trim().isNotEmpty)
@@ -268,13 +268,13 @@ class _PlaceDetailScreenState
             ),
           ),
 
-          if (place.shortDescription != null &&
-              place.shortDescription!
+          if (place.displayShortDescription != null &&
+              place.displayShortDescription!
                   .trim()
                   .isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
-              place.shortDescription!,
+              place.displayShortDescription!,
               style: const TextStyle(
                 fontSize: 14,
                 height: 1.45,
@@ -282,12 +282,20 @@ class _PlaceDetailScreenState
             ),
           ],
 
-          if (place.longDescription != null &&
-              place.longDescription!.trim().isNotEmpty) ...[
+          if (place.displayLongDescription != null &&
+              place.displayLongDescription!.trim().isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              place.longDescription!,
+              place.displayLongDescription!,
               style: const TextStyle(fontSize: 14, height: 1.55),
+            ),
+          ],
+
+          if (!place.hasSourceBackedContent) ...[
+            const SizedBox(height: 10),
+            const Text(
+              'Bu yerin tanıtım bilgisi kaynak doğrulamasından geçiyor. Konum ve temel bilgiler görüntülenebilir.',
+              style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.4),
             ),
           ],
 
