@@ -14,7 +14,7 @@ class _CityFoodSuggestionsAdminScreenState extends State<CityFoodSuggestionsAdmi
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
     try { final data = await _db.from('city_food_suggestions').select('id,city,food_name,note,created_at').eq('status','pending').order('created_at'); if (mounted) setState(() => _rows = data.whereType<Map<String,dynamic>>().toList()); }
-    catch (_) { if (mounted) setState(() => _error = 'Öneriler yüklenemedi. 20270101000700 numaralı migration ve yönetici iznini kontrol et.'); }
+    catch (_) { if (mounted) setState(() => _error = 'Öneriler yüklenemedi. Ne Yenir? tablolarını ve yönetici iznini kontrol et.'); }
     finally { if (mounted) setState(() => _loading = false); }
   }
   Future<void> _publish(Map<String,dynamic> row) async {
