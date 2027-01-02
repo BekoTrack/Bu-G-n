@@ -11,6 +11,7 @@ permissions:
 jobs:
   sync-ticketmaster:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Ticketmaster verilerini çek ve Supabase'e aktar
