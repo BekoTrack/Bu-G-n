@@ -344,7 +344,7 @@ class _ExploreScreenState extends State<ExploreScreen>
         place.name,
         place.category,
         place.placeType ?? '',
-        place.shortDescription ?? '',
+        place.displayShortDescription ?? '',
         place.address ?? '',
         ...place.tags,
       ].join(' '));
@@ -921,9 +921,9 @@ class _ExploreScreenState extends State<ExploreScreen>
                       child: Text(
                         [
                           place.category,
-                          if (place.shortDescription != null &&
-                              place.shortDescription!.trim().isNotEmpty)
-                            place.shortDescription!,
+                          if (place.displayShortDescription != null &&
+                              place.displayShortDescription!.trim().isNotEmpty)
+                            place.displayShortDescription!,
                           if (place.address != null &&
                               place.address!.trim().isNotEmpty)
                             place.address!,
@@ -1370,12 +1370,12 @@ class _PlaceCard extends StatelessWidget {
                           height: 1.1,
                         ),
                       ),
-                      if (place.shortDescription != null) ...[
+                      if (place.displayShortDescription != null) ...[
                         const SizedBox(
                           height: 7,
                         ),
                         Text(
-                          place.shortDescription!,
+                          place.displayShortDescription!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
