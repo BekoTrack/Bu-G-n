@@ -32,12 +32,13 @@ const status=document.querySelector("#status");
 const form=document.querySelector("#recovery-form");
 const mark=document.querySelector("#mark");
 const params=new URLSearchParams(location.search);
-const errorCode=params.get("error_code");
+const hashParams=new URLSearchParams(location.hash.replace(/^#/, ""));
+const errorCode=params.get("error_code")||hashParams.get("error_code");
 if(errorCode){
   title.textContent="Bağlantı geçersiz veya süresi dolmuş";
-  status.textContent="Bu bağlantı artık kullanılamıyor. BUGÜN uygulamasından yeni bir şifre sıfırlama bağlantısı iste.";
+  status.textContent="Bu bağlantı artık kullanılamıyor. BUGÜN uygulamasından yeni bir doğrulama veya şifre sıfırlama bağlantısı iste.";
   mark.textContent="!";
-}else if(params.get("flow")==="recovery"){
+}else{
   const supabase=createClient(
     "https://yvshqvethzbwcgpqaptd.supabase.co",
     "sb_publishable_OEVkps-n_bkL2ykgC1oS_A_A_WK3ppN",
@@ -45,11 +46,12 @@ if(errorCode){
   );
   let recoveryReady=false;
   const showRecovery=()=>{
+    if(recoveryReady)return;
     recoveryReady=true;
     title.textContent="Yeni şifreni belirle";
-    status.textContent="E-posta adresinin doğrulandığı bağlantı açıldı. Şimdi yeni şifreni belirleyebilirsin.";
+    status.textContent="E-posta bağlantın doğrulandı. Şimdi yeni şifreni belirleyebilirsin.";
     form.hidden=false;
-    history.replaceState({},document.title,location.pathname+"?flow=recovery");
+    history.replaceState({},document.title,location.pathname);
   };
   supabase.auth.onAuthStateChange((event,session)=>{
     if(event==="PASSWORD_RECOVERY" && session) showRecovery();
@@ -57,18 +59,12 @@ if(errorCode){
   const {data,error}=await supabase.auth.getSession();
   if(error){
     title.textContent="Bağlantı doğrulanamadı";
-    status.textContent="Bağlantı doğrulanamadı. Uygulamadan yeni bir şifre sıfırlama bağlantısı iste.";
+    status.textContent="Bağlantı doğrulanamadı. BUGÜN uygulamasından yeni bir bağlantı iste.";
     mark.textContent="!";
-  }else if(data.session){
+  }else if(data.session && hashParams.get("type")==="recovery"){
     showRecovery();
-  }else{
-    setTimeout(()=>{
-      if(!recoveryReady){
-        title.textContent="Bağlantı geçersiz veya süresi dolmuş";
-        status.textContent="Şifre sıfırlama oturumu açılamadı. Uygulamadan yeni bir bağlantı iste.";
-        mark.textContent="!";
-      }
-    },1200);
+  }else if(!data.session){
+    status.textContent="E-posta bağlantısının doğrulama adımı tamamlandıysa BUGÜN uygulamasını açıp hesabına giriş yapabilirsin.";
   }
   form.addEventListener("submit",async(event)=>{
     event.preventDefault();
