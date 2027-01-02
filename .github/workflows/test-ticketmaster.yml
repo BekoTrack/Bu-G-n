@@ -3,6 +3,9 @@ name: Test Ticketmaster API
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test-ticketmaster:
     runs-on: ubuntu-latest
