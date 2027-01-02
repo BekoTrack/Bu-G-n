@@ -622,6 +622,18 @@ class _ExploreScreenState extends State<ExploreScreen>
                       urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'tr.bugun.app',
                     ),
+                    RichAttributionWidget(
+                      alignment: AttributionAlignment.bottomRight,
+                      attributions: [
+                        TextSourceAttribution(
+                          '© OpenStreetMap contributors',
+                          onTap: () => launchUrl(
+                            Uri.parse('https://www.openstreetmap.org/copyright'),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                        ),
+                      ],
+                    ),
                     MarkerLayer(
                       markers: mapped.map((place) => Marker(
                         point: LatLng(place.latitude!, place.longitude!),
