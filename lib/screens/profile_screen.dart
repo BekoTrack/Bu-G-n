@@ -700,7 +700,7 @@ class _AccountDialogState extends State<_AccountDialog> {
     try {
       await widget.client.auth.resetPasswordForEmail(
         _email.text.trim(),
-        redirectTo: 'https://bekotrack.github.io/Bu-G-n/auth-confirmed.html?flow=recovery',
+        redirectTo: 'https://bekotrack.github.io/Bu-G-n/auth-confirmed.html',
       );
       setState(() => _error = 'Şifre sıfırlama bağlantısı e-posta adresine gönderildiyse gelen kutunu kontrol et.');
     } on AuthException catch (error) {
