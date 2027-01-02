@@ -1,5 +1,19 @@
 # BUGÜN — mevcut mimariyi koruma notu
 
+## 2027-01-02 yayın hazırlığı — güncel durum
+- Tam özellikli yayın adayı `release/bugun-full-features-2027-01-02` dalında, PR #13 üzerinden hazırlanır. Uygulama kimliği `tr.bugun.app`, sürüm `0.1.9+10`, üretim flavor'ı `production`dır.
+- Yeni ekranlar: kişisel takvim/notlar, kaydedilen yer notları senkronizasyonu, Ne Yenir?, topluluk etkinliği/davet/katılım, yönetici etkinlik takvimi, geri bildirim ve şehir fırsatları.
+- Supabase yeni tabloları: `calendar_notes`, `saved_place_notes`, `community_event_responses`, `city_foods`, `city_food_suggestions`, `app_feedback`. Kişisel notlar kullanıcıya özel RLS ile korunur; admin yetkisi `auth.users.raw_app_meta_data.role = 'admin'` claim'inden okunur.
+- `city_foods` tablosunda 81 il için 243 başlangıç kaydı bulunur. `where_to_eat` alanı yönetici tarafından gerçek bilgiyle doldurulur; başlangıç kayıtlarında doğrulanmamış işletme/venue uydurulmaz.
+- `places` tablosu 81 ile tamamlandı. Ankara dışındaki yanlış Ankara kaynak atıfları temizlendi; OSM kimliği bulunan kayıtlar doğrudan OSM nesne bağlantısı taşır. `content_review_status != 'source_backed'` olan yer açıklamaları uygulamada gösterilmez. Yer adı/koordinat kayıtları korunur.
+- Harita üzerinde OpenStreetMap atfı görünür olmalıdır. Harita karo istekleri ve kullanıcı notları gizlilik politikasında açıklanmıştır.
+- `delete-account` Edge Function v8, takvim notları, kaydedilen yer notları, kullanıcı önerileri, etkinlikleri ve RSVP kayıtlarını da siler. Uygulama içi hesap silme bu fonksiyonu çağırır; web silme sayfası e-posta doğrulamalı akışı açar.
+- `supabase/config.toml` canlı Edge Function JWT doğrulama ayarlarını korur. Kaynakları repoda olmayan canlı fonksiyonlar da izlenebilir hâle getirildi.
+- Legacy `refresh-place-content` fonksiyonunu saatlik çağıran workflow kaldırıldı. `place-content-worker` güvenlik nedeniyle kapalıdır; yeniden açılmadan önce secret ve kaynak doğrulama akışı test edilmelidir.
+- Etkinlik otomasyonunda şu an Ticketmaster Ankara senkronizasyonu aktiftir. Devlet Tiyatroları toplayıcısı kapalı kalmalıdır.
+- Google Play'e yüklemeden önce Data Safety beyanı yeni hesap/profil, takvim, kaydedilen yerler, topluluk etkinlikleri/yanıtları ve kullanıcı geri bildirimi verilerini kapsayacak şekilde güncellenmelidir.
+- Doğrulama iş akışı `.github/workflows/validate-restored-features.yml` tüm izlenen Edge Function'ları Deno ile denetler; Flutter analyze, test ve production APK derlemesi yapar.
+
 ## Değişiklik kuralı
 - Çalışan ekranlar yeniden tasarlanmaz; yeni özellikler mevcut akışlara eklenir.
 - Ana gezinme, renkler, logo, şehir seçimi, Bugün sekmesinin tarih filtresi ve mevcut öneri akışı korunur.
@@ -21,7 +35,7 @@
 ## Veri kaynakları ve sınırlar
 - Yer/etkinlik verileri Supabase'ten gelir; şehir filtresi mevcut şehir tercihine bağlıdır.
 - Sinema katalog tabloları `cinema_venues`, `cinema_movies`, `cinema_screenings` olarak ayrıdır. Şu anda canlı veritabanında bu tablolarda sinema salonu/seans kaydı bulunmadığı için seanslar gösterilemez. Gerçek seanslar için lisanslı/resmî bir veri sağlayıcısı veya doğrulanmış veri aktarımı bağlanmalıdır; sahte seans üretilmemelidir.
-- Özellik dalı `restore-core-features` üzerinde APK derlemesi ve `flutter analyze` çalıştıran doğrulama iş akışı bulunur.
+- Güncel tam özellikli yayın doğrulaması `release/bugun-full-features-2027-01-02` dalındaki PR #13 ve `.github/workflows/validate-restored-features.yml` üzerinden yürütülür.
 
 
 ## 2026-10-22 bağlantı ve sinema kontrolü
