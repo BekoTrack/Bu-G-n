@@ -256,7 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (response.status != 200 || data is! Map || data['success'] != true) {
         throw Exception('Account deletion was not confirmed by the server.');
       }
-      await _client.auth.signOut();
+      await _client.auth.signOut(scope: SignOutScope.local);
       if (mounted) _showSnack('Hesabın ve ilişkili verilerin silindi.');
     } catch (_) {
       if (mounted) {
