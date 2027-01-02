@@ -1,0 +1,22 @@
+project_id = "yvshqvethzbwcgpqaptd"
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.refresh-place-content]
+verify_jwt = false
+
+[functions.place-content-worker]
+verify_jwt = false
+
+[functions.account-deletion-page]
+verify_jwt = false
+
+[functions.activity-invite]
+verify_jwt = false
+
+[functions.google-cinemas]
+verify_jwt = false
+
+[functions.tmdb-cinema]
+verify_jwt = false
