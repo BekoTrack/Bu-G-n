@@ -308,7 +308,7 @@ class _TogetherEventScreenState extends State<TogetherEventScreen> {
               final dateText = _formatDate(date);
               return Card(color: Colors.white, child: ListTile(
                 title: Text(row['title']?.toString() ?? 'Etkinlik', style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: Text('${date ?? ''}\nDavet kodu: $code\n${row['meeting_point'] ?? ''}\n${_responseSummary(row)}'),
+                subtitle: Text('$dateText\nDavet kodu: $code\n${row['meeting_point'] ?? ''}\n${_responseSummary(row)}'),
                 isThreeLine: true,
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(tooltip: 'Davet et', icon: const Icon(Icons.share_outlined), onPressed: () => _shareEvent(row)),
