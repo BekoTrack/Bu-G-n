@@ -240,16 +240,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hesap ve verileri sil'),
-        content: const Text('Bu işlem hesap ve ilişkili verilerin silinmesi için talep e-postası oluşturur. Talebi gönderdikten sonra doğrulama gerekebilir. Parolanı veya doğrulama kodunu e-postaya ekleme.'),
+        content: const Text(
+          'Hesabın kalıcı olarak silinecek. Kişisel takvim notların, kayıtlı yer notların, katılım yanıtların, sana ait topluluk etkinliklerin ve ilişkili profil verilerin de silinir. Bu işlem geri alınamaz.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('VAZGEÇ')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('TALEP OLUŞTUR')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('HESABIMI SİL')),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
-    final email = Uri.encodeComponent(user.email ?? '');
-    await _openWebPage('mailto:berkanilhan596@gmail.com?subject=BUG%C3%9CN%20hesap%20ve%20veri%20silme%20talebi&body=Merhaba%2C%0A%0ABUG%C3%9CN%20hesab%C4%B1m%C4%B1n%20ve%20ili%C5%9Fkili%20verilerimin%20silinmesini%20talep%20ediyorum.%0A%0AHesab%C4%B1mda%20kulland%C4%B1%C4%9F%C4%B1m%20e-posta%20adresi%3A%20$email%0A');
+    try {
+      final response = await _client.functions.invoke('delete-account');
+      final data = response.data;
+      if (response.status != 200 || data is! Map || data['success'] != true) {
+        throw Exception('Account deletion was not confirmed by the server.');
+      }
+      await _client.auth.signOut();
+      if (mounted) _showSnack('Hesabın ve ilişkili verilerin silindi.');
+    } catch (_) {
+      if (mounted) {
+        _showSnack('Hesap silinemedi. Bağlantını kontrol edip tekrar dene veya destek e-postasına yaz.');
+      }
+    }
   }
 
   void _showAboutAndSources() {
