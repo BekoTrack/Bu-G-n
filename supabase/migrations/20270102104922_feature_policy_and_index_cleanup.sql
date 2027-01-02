@@ -65,4 +65,3 @@ for select to anon, authenticated
 using (is_active = true or (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "Users can save items to own account" on public.saved_items;
-commit;
