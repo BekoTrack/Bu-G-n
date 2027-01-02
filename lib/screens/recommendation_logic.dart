@@ -374,7 +374,7 @@ extension _RecommendationLogicMethods on _RecommendationScreenState {
       place.name,
       place.category,
       place.placeType ?? '',
-      place.shortDescription ?? '',
+      place.displayShortDescription ?? '',
       ...place.tags,
     ].join(' ').toLowerCase();
   }
