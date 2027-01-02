@@ -67,6 +67,7 @@ Deno.serve(async (req: Request) => {
     if (typeof body?.place_id === "string" && body.place_id.trim()) placeId = body.place_id.trim();
     dryRun = body?.dry_run === true;
   } catch { /* use default */ }
+  if (!dryRun) return json({ error: "Legacy single-source writer disabled. Use the verified multi-source place-content pipeline." }, 410);
   console.log("refresh_started", JSON.stringify({ model: "gemini-3.5-flash-lite", gemini_configured: Boolean(geminiKey), dry_run: dryRun, single_place: Boolean(placeId), limit }));
 
   const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
@@ -83,19 +84,7 @@ Deno.serve(async (req: Request) => {
     .limit(placeId ? 1 : limit);
   if (error) return json({ error: "Could not load places", details: error.message }, 500);
 
-  type RefreshResult = {
-    id: string;
-    status: string;
-    source?: string;
-    source_title?: string;
-    source_fetch_status?: string;
-    source_text_length?: number;
-    source_text_preview?: string;
-    ai_status?: string;
-    short_description?: string;
-    long_description?: string;
-  };
-  const results: RefreshResult[] = [];
+  const results: Array<{id: string; status: string; source?: string; source_title?: string; ai_status?: string; short_description?: string; long_description?: string}> = [];
   for (const place of places ?? []) {
     try {
       let sourceUrl: string | null = null;
@@ -181,31 +170,6 @@ Deno.serve(async (req: Request) => {
         sourceTitle = typeof summary.title === "string" ? summary.title : candidate.title;
       }
 
-      const sourceLength = sourceText.trim().length;
-      if (sourceLength < 120) {
-        if (!dryRun) {
-          const { error: reviewError } = await client.from("places")
-            .update({ content_review_status: "needs_review" })
-            .eq("id", place.id);
-          results.push({
-            id: place.id,
-            status: reviewError ? "needs_review_update_failed" : "insufficient_source_text",
-            source: sourceUrl ?? undefined,
-            source_title: sourceTitle || undefined,
-          });
-        } else {
-          results.push({
-            id: place.id,
-            status: "insufficient_source_text",
-            source: sourceUrl ?? undefined,
-            source_title: sourceTitle || undefined,
-            source_text_length: sourceLength,
-            source_text_preview: sourceText.slice(0, 900),
-          });
-        }
-        continue;
-      }
-
       let shortDescription = sourceText.slice(0, 320);
       let longDescription = sourceText.slice(0, 1800);
       // Source discovery and AI summarization never constitute administrator approval.
@@ -257,23 +221,6 @@ Deno.serve(async (req: Request) => {
         results.push({ id: place.id, status: "dry_run_ready", source: sourceUrl ?? undefined, source_title: sourceTitle || undefined, source_fetch_status: sourceFetchStatus, source_text_length: sourceText.length, source_text_preview: sourceText.slice(0, 900), ai_status: aiStatus, short_description: shortDescription, long_description: longDescription });
         continue;
       }
-
-      // Never replace existing descriptions unless Gemini explicitly accepts
-      // the place/source match and returns both validated description fields.
-      if (aiStatus !== "accepted") {
-        const { error: reviewError } = await client.from("places")
-          .update({ content_review_status: "needs_review" })
-          .eq("id", place.id);
-        results.push({
-          id: place.id,
-          status: reviewError ? "needs_review_update_failed" : "needs_review",
-          source: sourceUrl ?? undefined,
-          source_title: sourceTitle || undefined,
-          ai_status: aiStatus,
-        });
-        continue;
-      }
-
       const now = new Date().toISOString();
       const { error: updateError } = await client.from("places").update({
         short_description: shortDescription,
