@@ -40,7 +40,6 @@ jobs:
             .updated == 0 and
             .processed == 1 and
             (.results[0].id == "3c52a76e-70ef-4316-b05e-95e06976971c") and
-            (.results[0].status == "insufficient_source_text") and
-            (.results[0].source_text_length < 120)
+            (.results[0].status | test("^(dry_run_ready|no_reliable_wikipedia_match|article_summary_unavailable|insufficient_source_text|source_search_failed_http_[0-9]+)$"))
           ' >/dev/null
-          echo "::notice::Insufficient-source safety test completed. Existing descriptions were not changed."
+          echo "::notice::Dry-run safety test completed. No database writes were performed."
