@@ -1,6 +1,9 @@
 name: Validate restored BUGUN features
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - restore-core-features
@@ -12,9 +15,16 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase content refresh function
+        run: deno check supabase/functions/refresh-place-content/index.ts
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -26,12 +36,20 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - name: Build release APK
-        run: flutter build apk --release
-      - name: Upload APK
+      - name: Run tests
+        shell: bash
+        run: |
+          if [ -d test ]; then
+            flutter test --no-pub
+          else
+            echo "No test/ directory exists; skipping Flutter tests."
+          fi
+      - name: Build production-flavor validation APK
+        run: flutter build apk --release --flavor production
+      - name: Upload validation APK
         uses: actions/upload-artifact@v4
         with:
-          name: bugun-restored-features-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: bugun-pr-validation-apk
+          path: build/app/outputs/flutter-apk/app-production-release.apk
           if-no-files-found: error
           retention-days: 14

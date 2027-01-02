@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/event.dart';
 import '../models/place.dart';
@@ -8,8 +10,40 @@ import '../services/event_service.dart';
 import '../services/place_service.dart';
 import '../services/saved_event_service.dart';
 import '../services/saved_place_service.dart';
+import '../services/saved_place_note_service.dart';
+import '../services/city_preference_service.dart';
+import '../widgets/city_picker_sheet.dart';
 import 'event_detail_screen.dart';
 import 'place_detail_screen.dart';
+import 'calendar_screen.dart';
+import 'profile_screen.dart';
+import '../widgets/bugun_brand_logo.dart';
+
+class _SavedTabLabel extends StatelessWidget {
+  final String label;
+  final bool selected;
+
+  const _SavedTabLabel({required this.label, required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 9),
+      decoration: BoxDecoration(
+        color: selected ? const Color(0xFFFF8A3D) : const Color(0xFF1268B3),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+      ),
+    );
+  }
+}
 
 class SavedScreen extends StatefulWidget {
   const SavedScreen({
@@ -43,21 +77,41 @@ class _SavedScreenState
 
   bool _loading = true;
   String? _error;
+  String _selectedCity = CityPreferenceService.defaultCity;
 
   @override
   void initState() {
     super.initState();
 
     _tabController = TabController(
-      length: 2,
+      length: 3,
       vsync: this,
     );
 
+    _tabController.addListener(_handleTabChange);
+    _loadSelectedCity();
     _loadSaved();
+  }
+
+  void _handleTabChange() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _loadSelectedCity() async {
+    final city = await CityPreferenceService().getSelectedCity();
+    if (mounted) setState(() => _selectedCity = city);
+  }
+
+  Future<void> _chooseCity() async {
+    final city = await showCityPickerSheet(context, _selectedCity);
+    if (city == null || !mounted || city == _selectedCity) return;
+    await CityPreferenceService().saveSelectedCity(city);
+    if (mounted) setState(() => _selectedCity = city);
   }
 
   @override
   void dispose() {
+    _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
     super.dispose();
   }
@@ -108,43 +162,70 @@ class _SavedScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor:
-          const Color(0xFFF7F7F5),
-      appBar: AppBar(
+          const Color(0xFFFFF0DF),
+      appBar: BugunMainAppBar(
         backgroundColor:
-            const Color(0xFFF7F7F5),
-        surfaceTintColor:
-            Colors.transparent,
-        elevation: 0,
-        title: const Text(
-          'Kayıtlarım',
-          style:
-              TextStyle(
-            fontWeight:
-                FontWeight.w800,
+            const Color(0xFFFFF0DF),
+actions: [
+          BugunHeaderActionButton(
+            tooltip: 'Şehir seç',
+            icon: Icons.location_city_outlined,
+            onPressed: _chooseCity,
           ),
-        ),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: Colors.black,
-          unselectedLabelColor:
-              Colors.grey,
-          indicatorColor: Colors.black,
-          tabs: const [
-            Tab(
-              text: 'Etkinlikler',
+          BugunHeaderActionButton(
+            tooltip: 'Profil',
+            icon: Icons.person_outline_rounded,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
             ),
-            Tab(
-              text: 'Yerler',
+          ),
+        ],
+        title: const BugunBrandLogo(),
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            SizedBox(height: 58, child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F1FA),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: false,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white,
+                labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                indicator: const BoxDecoration(color: Colors.transparent),
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                tabs: [
+                  Tab(child: _SavedTabLabel(label: 'Etkinlikler', selected: _tabController.index == 0)),
+                  Tab(child: _SavedTabLabel(label: 'Yerler', selected: _tabController.index == 1)),
+                  Tab(child: _SavedTabLabel(label: 'Takvimim', selected: _tabController.index == 2)),
+                ],
+              ),
+            ),
+          )),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildEvents(),
+                  _buildPlaces(),
+                  const CalendarScreen(embedded: true),
+                ],
+              ),
             ),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildEvents(),
-          _buildPlaces(),
-        ],
       ),
     );
   }
@@ -425,31 +506,48 @@ class _SavedPlaceCard extends StatefulWidget {
 
 class _SavedPlaceCardState extends State<_SavedPlaceCard> {
   final TextEditingController _noteController = TextEditingController();
+  final SavedPlaceNoteService _noteService = SavedPlaceNoteService();
+  late final StreamSubscription<AuthState> _authSubscription;
   bool _loadingNote = true;
   bool _savingNote = false;
-  String get _noteKey => 'bugun_saved_place_note_${widget.place.id}';
 
   @override
   void initState() {
     super.initState();
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      if (data.event == AuthChangeEvent.signedIn ||
+          data.event == AuthChangeEvent.signedOut) {
+        _loadNote();
+      }
+    });
     _loadNote();
   }
 
   Future<void> _loadNote() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    _noteController.text = prefs.getString(_noteKey) ?? '';
-    setState(() => _loadingNote = false);
+    setState(() => _loadingNote = true);
+    try {
+      final note = await _noteService.getNote(widget.place.id);
+      if (!mounted) return;
+      _noteController.text = note;
+      setState(() => _loadingNote = false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingNote = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kişisel not yüklenemedi. Tekrar deneyebilirsin.')),
+      );
+    }
   }
 
   Future<void> _saveNote() async {
     setState(() => _savingNote = true);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_noteKey, _noteController.text.trim());
+      await _noteService.saveNote(widget.place.id, _noteController.text);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Notun kaydedildi.')),
+        SnackBar(content: Text(Supabase.instance.client.auth.currentUser == null
+            ? 'Notun bu cihaza kaydedildi.'
+            : 'Notun hesabına kaydedildi.')),
       );
     } catch (_) {
       if (mounted) {
@@ -464,6 +562,7 @@ class _SavedPlaceCardState extends State<_SavedPlaceCard> {
 
   @override
   void dispose() {
+    _authSubscription.cancel();
     _noteController.dispose();
     super.dispose();
   }

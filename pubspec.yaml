@@ -1,5 +1,5 @@
 name: bugun
-version: 0.1.8+9
+version: 0.1.9+10
 description: Ankara'da bugün ne var? - günlük şehir keşif uygulaması
 publish_to: 'none'
 
@@ -30,3 +30,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/

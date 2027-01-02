@@ -5,8 +5,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/city_preference_service.dart';
+import '../widgets/bugun_brand_logo.dart';
 import 'city_offers_admin_screen.dart';
 import 'places_admin_screen.dart';
+import 'user_feedback_admin_screen.dart';
+import 'community_events_admin_screen.dart';
+import 'events_admin_screen.dart';
+import 'city_food_admin_screen.dart';
+import 'city_food_suggestions_admin_screen.dart';
+import 'feedback_submit_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -326,24 +333,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final signedIn = _user != null;
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F6F4),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF6F6F4),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        title: const Text('PROFİL', style: TextStyle(fontWeight: FontWeight.w900)),
+      backgroundColor: const Color(0xFFFFF0DF),
+      appBar: BugunMainAppBar(
+        backgroundColor: const Color(0xFFFFF0DF),
+        title: const BugunBrandLogo(),
+        actions: [
+          BugunHeaderActionButton(
+            tooltip: 'Şehir seç',
+            icon: Icons.location_city_outlined,
+            onPressed: _chooseCity,
+          ),
+          BugunHeaderActionButton(
+            tooltip: 'Profil',
+            icon: Icons.person_outline_rounded,
+            onPressed: () {},
+          ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
+              top: false,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 children: [
                   if (_message != null) ...[
                     Text(_message!, style: const TextStyle(color: Colors.red)),
                     const SizedBox(height: 12),
                   ],
                   _profileHeader(signedIn),
+                  if (!signedIn) ...[
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _openAccount,
+                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: const Color(0xFF1268B3), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
+                      child: const Text('GİRİŞ YAP / HESAP OLUŞTUR', style: TextStyle(fontWeight: FontWeight.w900)),
+                    ),
+                  ],
                   if (_client.auth.currentUser?.appMetadata['role'] == 'admin') ...[
                     const SizedBox(height: 14),
                     _settingCard(
@@ -365,6 +391,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         MaterialPageRoute<void>(builder: (_) => const PlacesAdminScreen()),
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    _settingCard(
+                      icon: Icons.event_note_outlined,
+                      title: 'Yönetici paneli · Kullanıcı etkinlikleri',
+                      subtitle: 'Kullanıcıların oluşturduğu etkinlikleri görüntüle, düzenle ve sil',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(builder: (_) => const CommunityEventsAdminScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _settingCard(
+                      icon: Icons.event_available_outlined,
+                      title: 'Yönetici paneli · Etkinlikler',
+                      subtitle: 'Manuel etkinlik ekle, düzenle, yayından kaldır ve öne çıkar',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(builder: (_) => const EventsAdminScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _settingCard(
+                      icon: Icons.restaurant_menu_outlined,
+                      title: 'Yönetici paneli · Ne Yenir?',
+                      subtitle: 'Şehirlere sınırsız yemek ekle, sırala ve Nerede Yenir? alanını düzenle',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(builder: (_) => const CityFoodAdminScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _settingCard(
+                      icon: Icons.rate_review_outlined,
+                      title: 'Yönetici paneli · Yemek önerileri',
+                      subtitle: 'Kullanıcıların gönderdiği yemek önerilerini incele ve yayımla',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(builder: (_) => const CityFoodSuggestionsAdminScreen()),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _settingCard(
+                      icon: Icons.feedback_outlined,
+                      title: 'Yönetici paneli · Kullanıcı geri bildirimleri',
+                      subtitle: 'Kullanıcıların öneri, hata ve diğer bildirimlerini görüntüle',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(builder: (_) => const UserFeedbackAdminScreen()),
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   const _SectionLabel('ŞEHİR'),
@@ -383,20 +459,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 8),
                   const Text('Sana uygun etkinlikleri bulmak için ilgilendiğin konuları seç.', style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.4)),
                   const SizedBox(height: 12),
-                  Wrap(spacing: 8, runSpacing: 8, children: _interests.map((interest) {
-                    final selected = _selectedInterests.contains(interest);
-                    return FilterChip(
-                      label: Text(interest),
-                      selected: selected,
-                      onSelected: (_) => _toggleInterest(interest),
-                      selectedColor: Colors.black,
-                      checkmarkColor: Colors.white,
-                      labelStyle: TextStyle(color: selected ? Colors.white : Colors.black, fontWeight: FontWeight.w600),
-                      backgroundColor: Colors.white,
-                      side: BorderSide.none,
-                    );
-                  }).toList()),
-                  const SizedBox(height: 24),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _interests.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 6,
+                      crossAxisSpacing: 7,
+                      childAspectRatio: 4.25,
+                    ),
+                    itemBuilder: (context, index) {
+                      final interest = _interests[index];
+                      final selected = _selectedInterests.contains(interest);
+                      return Material(
+                        color: selected ? const Color(0xFF1268B3) : Colors.white,
+                        borderRadius: BorderRadius.circular(13),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(13),
+                          onTap: () => _toggleInterest(interest),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  selected ? Icons.check_circle : Icons.circle_outlined,
+                                  size: 16,
+                                  color: selected ? Colors.white : const Color(0xFF718096),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    interest,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: selected ? Colors.white : const Color(0xFF243447),
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  if (_saving) const LinearProgressIndicator(),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton.icon(
+                      onPressed: _saving ? null : _savePreferences,
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('TERCİHLERİ KAYDET', style: TextStyle(fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   const _SectionLabel('AYARLAR'),
                   const SizedBox(height: 10),
                   _settingCard(icon: Icons.location_searching_rounded, title: 'Konum izni', subtitle: 'Yakınındaki etkinlikleri sıralamaya yardımcı olur', onTap: _requestLocation),
@@ -408,28 +529,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 24),
                   const _SectionLabel('YARDIM VE HESAP'),
                   const SizedBox(height: 10),
-                  _settingCard(icon: Icons.mail_outline_rounded, title: 'Bize ulaşın', subtitle: 'E-posta ile destek al', onTap: _contactUs),
+                  _settingCard(
+                    icon: Icons.feedback_outlined,
+                    title: 'Bize ulaşın',
+                    subtitle: 'Öneri, hata bildirimi veya görüşünü bize gönder',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(builder: (_) => const FeedbackSubmitScreen()),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _settingCard(
+                    icon: Icons.email_outlined,
+                    title: 'E-posta ile iletişim',
+                    subtitle: 'Doğrudan e-posta göndermek için',
+                    onTap: _contactUs,
+                  ),
                   const SizedBox(height: 10),
                   _settingCard(icon: Icons.open_in_browser_rounded, title: 'Web üzerinden hesap silme', subtitle: 'Hesap silme talebi sayfasını aç', onTap: () => _openWebPage('https://bekotrack.github.io/Bu-G-n/account-deletion.html')),
                   const SizedBox(height: 10),
                   _settingCard(icon: Icons.delete_outline_rounded, title: 'Hesabı ve verileri sil', subtitle: 'Hesap ve ilişkili verilerin silinmesini talep et', onTap: _requestAccountDeletion),
                   const SizedBox(height: 22),
-                  if (!signedIn)
-                    FilledButton(
-                      onPressed: _openAccount,
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: Colors.black, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
-                      child: const Text('GİRİŞ YAP / HESAP OLUŞTUR', style: TextStyle(fontWeight: FontWeight.w900)),
-                    )
-                  else
+                  if (signedIn)
                     OutlinedButton.icon(
                       onPressed: _signOut,
                       icon: const Icon(Icons.logout),
                       label: const Text('ÇIKIŞ YAP'),
                       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
                     ),
-                  if (_saving) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
-                  const SizedBox(height: 8),
-                  TextButton(onPressed: _savePreferences, child: const Text('TERCİHLERİ KAYDET')),
                 ],
               ),
             ),
@@ -440,7 +567,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final name = _displayName ?? _user?.userMetadata?['display_name'] as String?;
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(26)),
+      decoration: BoxDecoration(color: const Color(0xFF123F70), borderRadius: BorderRadius.circular(26)),
       child: Row(children: [
         Container(width: 60, height: 60, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.person_outline_rounded, size: 34)),
         const SizedBox(width: 15),
@@ -449,7 +576,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 5),
           Text(signedIn ? (_user?.email ?? 'Hesabın bağlı') : 'Hesap açmadan kullanabilirsin', style: const TextStyle(color: Colors.white70, fontSize: 12)),
           const SizedBox(height: 3),
-          Text('$_city · BUGÜN', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          Text(_city, style: const TextStyle(color: Colors.white70, fontSize: 12)),
         ])),
       ]),
     );
@@ -571,10 +698,7 @@ class _AccountDialogState extends State<_AccountDialog> {
     }
     setState(() { _busy = true; _error = null; });
     try {
-      await widget.client.auth.resetPasswordForEmail(
-        _email.text.trim(),
-        redirectTo: 'https://bekotrack.github.io/Bu-G-n/auth-confirmed.html',
-      );
+      await widget.client.auth.resetPasswordForEmail(_email.text.trim());
       setState(() => _error = 'Şifre sıfırlama bağlantısı e-posta adresine gönderildiyse gelen kutunu kontrol et.');
     } on AuthException catch (error) {
       setState(() => _error = error.message);
