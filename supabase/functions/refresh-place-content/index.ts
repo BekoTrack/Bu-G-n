@@ -67,6 +67,7 @@ Deno.serve(async (req: Request) => {
     if (typeof body?.place_id === "string" && body.place_id.trim()) placeId = body.place_id.trim();
     dryRun = body?.dry_run === true;
   } catch { /* use default */ }
+  if (!dryRun) return json({ error: "Legacy single-source writer disabled. Use the verified multi-source place-content pipeline." }, 410);
   console.log("refresh_started", JSON.stringify({ model: "gemini-3.5-flash-lite", gemini_configured: Boolean(geminiKey), dry_run: dryRun, single_place: Boolean(placeId), limit }));
 
   const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
@@ -83,7 +84,7 @@ Deno.serve(async (req: Request) => {
     .limit(placeId ? 1 : limit);
   if (error) return json({ error: "Could not load places", details: error.message }, 500);
 
-  const results: Array<{id: string; status: string; source?: string; source_title?: string; ai_status?: string; short_description?: string; long_description?: string}> = [];
+  const results: Array<{id: string; status: string; source?: string; source_title?: string; source_fetch_status?: string; source_text_length?: number; source_text_preview?: string; ai_status?: string; short_description?: string; long_description?: string}> = [];
   for (const place of places ?? []) {
     try {
       let sourceUrl: string | null = null;

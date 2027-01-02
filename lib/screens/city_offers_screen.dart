@@ -103,7 +103,7 @@ class _CityOffersScreenState extends State<CityOffersScreen> {
       setState(() => _offers = _load());
       _message('Şehir fırsatı yayınlandı.');
     } catch (_) {
-      _message('Kaydedilemedi. Yönetici yetkisini ve 011 numaralı Supabase migration\'ını kontrol et.');
+      _message('Kaydedilemedi. Yönetici yetkisini ve Supabase bağlantısı\'ını kontrol et.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -123,7 +123,7 @@ class _CityOffersScreenState extends State<CityOffersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F5),
+      backgroundColor: const Color(0xFFFFF0DF),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async { final next = _load(); setState(() => _offers = next); await next; },

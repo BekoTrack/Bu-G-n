@@ -26,6 +26,17 @@ class Place {
   final bool verified;
   final int trustScore;
 
+  bool get hasSourceBackedContent =>
+      contentReviewStatus == 'source_backed' &&
+      sourceUrl != null &&
+      sourceUrl!.trim().isNotEmpty;
+
+  String? get displayShortDescription =>
+      hasSourceBackedContent ? shortDescription : null;
+
+  String? get displayLongDescription =>
+      hasSourceBackedContent ? longDescription : null;
+
   const Place({
     required this.id, required this.name, required this.category,
     this.placeType, required this.city, this.address, this.latitude,

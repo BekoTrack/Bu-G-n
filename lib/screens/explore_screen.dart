@@ -1,4 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,8 +14,11 @@ import '../services/place_service.dart';
 import '../services/city_preference_service.dart';
 import 'event_detail_screen.dart';
 import 'place_detail_screen.dart';
+import 'profile_screen.dart';
 import 'cinema_screen.dart';
+import 'city_food_screen.dart';
 import '../widgets/city_picker_sheet.dart';
+import '../widgets/bugun_brand_logo.dart';
 
 class ExploreScreen extends StatefulWidget {
   final String? initialCategory;
@@ -53,6 +60,10 @@ class _ExploreScreenState extends State<ExploreScreen>
 
   String _searchText = '';
 
+  String _placeSort = 'alphabetical';
+  Position? _userPosition;
+  int _randomSeed = 0;
+
   final List<String> _categories = const [
     'Tümü',
     'Doğa',
@@ -72,16 +83,20 @@ class _ExploreScreenState extends State<ExploreScreen>
     );
 
     _tabController = TabController(
-      length: 4,
-      initialIndex: widget.initialMapView ? 3 : 0,
+      length: 5,
+      initialIndex: widget.initialMapView ? 4 : 0,
       vsync: this,
-    );
+    )..addListener(_handleTabChange);
 
     _searchController.addListener(
       _onSearchChanged,
     );
 
     _initialize();
+  }
+
+  void _handleTabChange() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _initialize() async {
@@ -109,12 +124,13 @@ class _ExploreScreenState extends State<ExploreScreen>
   void didUpdateWidget(covariant ExploreScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialMapView != widget.initialMapView) {
-      _tabController.animateTo(widget.initialMapView ? 3 : 0);
+      _tabController.animateTo(widget.initialMapView ? 4 : 0);
     }
   }
 
   @override
   void dispose() {
+    _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
     _searchController.removeListener(
       _onSearchChanged,
@@ -234,18 +250,70 @@ class _ExploreScreenState extends State<ExploreScreen>
     await _loadPlaces();
   }
 
+  Widget _coloredTab(String label, bool selected) {
+    final color = selected ? const Color(0xFFFF8A3D) : const Color(0xFF1268B3);
+    return Tab(
+      child: Container(
+        width: double.infinity,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+      ),
+    );
+  }
+
+  String _cityAccusative(String city) {
+    const suffixes = {
+      'a': 'ı',
+      'ı': 'ı',
+      'o': 'u',
+      'u': 'u',
+      'e': 'i',
+      'i': 'i',
+      'ö': 'ü',
+      'ü': 'ü',
+    };
+    final runes = city.toLowerCase().runes.toList();
+    if (runes.isEmpty) return city;
+    var lastVowel = 'a';
+    for (final rune in runes.reversed) {
+      final letter = String.fromCharCode(rune);
+      if (suffixes.containsKey(letter)) {
+        lastVowel = letter;
+        break;
+      }
+    }
+    const vowels = 'aeıioöuü';
+    final lastLetter = String.fromCharCode(runes.last);
+    final buffer = vowels.contains(lastLetter) ? 'y' : '';
+    return "$city’$buffer${suffixes[lastVowel]}";
+  }
+
   String _pageTitle() {
     if (_tabController.index == 1) {
       return '$_selectedCity etkinlikleri';
     }
     if (_tabController.index == 2) {
-      return 'Sinema';
+      return 'Ne Yenir?';
     }
     if (_tabController.index == 3) {
+      return 'Sinema';
+    }
+    if (_tabController.index == 4) {
       return 'Haritada keşfet';
     }
 
-    return _selectedCategory ?? '$_selectedCity’yi keşfet';
+    return _selectedCategory ?? '${_cityAccusative(_selectedCity)} keşfet';
   }
 
   List<Place> get _filteredPlaces {
@@ -254,13 +322,7 @@ class _ExploreScreenState extends State<ExploreScreen>
         ? ''
         : _normalizeSearch(_selectedCategory!);
 
-    // Preserve the original fast path: when "Tümü" is selected and the
-    // search field is empty, return the loaded list directly. In particular,
-    // do not rebuild searchable text for every row unless the user is
-    // actually searching.
-    if (query.isEmpty && selected.isEmpty) return _places;
-
-    return _places.where((place) {
+    final filtered = _places.where((place) {
       if (selected.isNotEmpty) {
         final category = _normalizeSearch(place.category);
         final matchesCategory = category == selected ||
@@ -282,12 +344,140 @@ class _ExploreScreenState extends State<ExploreScreen>
         place.name,
         place.category,
         place.placeType ?? '',
-        place.shortDescription ?? '',
+        place.displayShortDescription ?? '',
         place.address ?? '',
         ...place.tags,
       ].join(' '));
       return text.contains(query);
     }).toList();
+
+    return _sortPlaces(filtered);
+  }
+
+  List<Place> _sortPlaces(List<Place> places) {
+    final sorted = List<Place>.of(places);
+    if (_placeSort == 'random') {
+      sorted.shuffle(Random(_randomSeed));
+    } else if (_placeSort == 'nearest' && _userPosition != null) {
+      sorted.sort((a, b) {
+        final da = _distanceTo(a);
+        final db = _distanceTo(b);
+        if (da == null && db == null) return _compareTurkish(a.name, b.name);
+        if (da == null) return 1;
+        if (db == null) return -1;
+        return da.compareTo(db);
+      });
+    } else {
+      sorted.sort((a, b) => _compareTurkish(a.name, b.name));
+    }
+    return sorted;
+  }
+
+  int _compareTurkish(String a, String b) {
+    const alphabet = 'abcçdefgğhıijklmnoöprsştuüvyz';
+    final left = a.toLowerCase();
+    final right = b.toLowerCase();
+    final maxLength = min(left.runes.length, right.runes.length);
+    final leftRunes = left.runes.toList();
+    final rightRunes = right.runes.toList();
+    for (var i = 0; i < maxLength; i++) {
+      final li = alphabet.indexOf(String.fromCharCode(leftRunes[i]));
+      final ri = alphabet.indexOf(String.fromCharCode(rightRunes[i]));
+      final l = li < 0 ? leftRunes[i] + alphabet.length : li;
+      final r = ri < 0 ? rightRunes[i] + alphabet.length : ri;
+      if (l != r) return l.compareTo(r);
+    }
+    return leftRunes.length.compareTo(rightRunes.length);
+  }
+
+  double? _distanceTo(Place place) {
+    final position = _userPosition;
+    final lat = place.latitude;
+    final lng = place.longitude;
+    if (position == null || lat == null || lng == null ||
+        lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      return null;
+    }
+    return Geolocator.distanceBetween(
+      position.latitude,
+      position.longitude,
+      lat,
+      lng,
+    );
+  }
+
+  Future<void> _selectPlaceSort(String? value) async {
+    if (value == null) return;
+    if (value == 'nearest') {
+      await _enableLocationSorting();
+      if (!mounted) return;
+      if (_userPosition == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Yakınlığa göre sıralamak için konum izni ve konum hizmeti gerekli.')),
+        );
+        return;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _placeSort = value;
+      if (value == 'random') _randomSeed++;
+    });
+  }
+
+  Future<void> _enableLocationSorting() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Cihazın konum hizmeti kapalı. Yakınlık sıralaması için konumu açmalısın.')),
+          );
+        }
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.deniedForever) {
+        if (mounted) {
+          final openSettings = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Konum izni gerekli'),
+              content: const Text('Yakınlığa göre sıralama için BUGÜN uygulamasına konum izni vermelisin. İzinleri uygulama ayarlarından açabilirsin.'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
+                FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Ayarları aç')),
+              ],
+            ),
+          );
+          if (openSettings == true) await Geolocator.openAppSettings();
+        }
+        return;
+      }
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      );
+      if (!mounted) return;
+      setState(() => _userPosition = position);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Konum alınamadı. Daha sonra tekrar deneyebilirsin.')),
+        );
+      }
+    }
+  }
+
+  void _reshufflePlaces() {
+    setState(() => _randomSeed++);
   }
 
   String _normalizeSearch(String value) => value
@@ -321,59 +511,75 @@ class _ExploreScreenState extends State<ExploreScreen>
     BuildContext context,
   ) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F5),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF7F7F5),
+      backgroundColor: const Color(0xFFFFF0DF),
+      appBar: BugunMainAppBar(
+        backgroundColor: const Color(0xFFFFF0DF),
         actions: [
-          IconButton(
+          BugunHeaderActionButton(
             tooltip: 'Şehir seç',
+            icon: Icons.location_city_outlined,
             onPressed: _chooseCity,
-            icon: const Icon(Icons.location_city_outlined),
           ),
-          const SizedBox(width: 4),
+          BugunHeaderActionButton(
+            tooltip: 'Profil',
+            icon: Icons.person_outline_rounded,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+            ),
+          ),
         ],
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          _pageTitle(),
-          style: const TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        bottom: TabBar(
-          isScrollable: true,
-          controller: _tabController,
-          onTap: (_) {
-            // A query typed in one tab must not silently hide all items in another.
-            _searchController.clear();
-            setState(() {});
-          },
-          labelColor: Colors.black,
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: Colors.black,
-          tabs: const [
-            Tab(
-              text: 'Yerler',
-            ),
-            Tab(
-              text: 'Etkinlikler',
-            ),
-            Tab(
-              text: 'Sinema',
-            ),
-            Tab(text: 'Harita'),
-          ],
-        ),
+        title: const BugunBrandLogo(),
       ),
       body: SafeArea(
-        child: TabBarView(
-          controller: _tabController,
+        top: false,
+        child: Column(
           children: [
-            _buildPlacesTab(),
-            _buildEventsTab(),
-            CinemaScreen(city: _selectedCity),
-            _buildMapTab(),
+            SizedBox(height: 58, child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F1FA),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: TabBar(
+                isScrollable: false,
+                controller: _tabController,
+                onTap: (_) {
+                  _searchController.clear();
+                  setState(() {});
+                },
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white,
+                labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900),
+                unselectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                indicator: const BoxDecoration(color: Colors.transparent),
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                tabs: [
+                  _coloredTab('Yerler', _tabController.index == 0),
+                  _coloredTab('Etkinlikler', _tabController.index == 1),
+                  _coloredTab('Ne Yenir?', _tabController.index == 2),
+                  _coloredTab('Sinema', _tabController.index == 3),
+                  _coloredTab('Harita', _tabController.index == 4),
+                ],
+              ),
+            ),
+          )),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildPlacesTab(),
+                  _buildEventsTab(),
+                  CityFoodScreen(city: _selectedCity),
+                  CinemaScreen(city: _selectedCity),
+                  _buildMapTab(),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -415,6 +621,18 @@ class _ExploreScreenState extends State<ExploreScreen>
                     TileLayer(
                       urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'tr.bugun.app',
+                    ),
+                    RichAttributionWidget(
+                      alignment: AttributionAlignment.bottomRight,
+                      attributions: [
+                        TextSourceAttribution(
+                          '© OpenStreetMap contributors',
+                          onTap: () => launchUrl(
+                            Uri.parse('https://www.openstreetmap.org/copyright'),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                        ),
+                      ],
                     ),
                     MarkerLayer(
                       markers: mapped.map((place) => Marker(
@@ -542,7 +760,7 @@ class _ExploreScreenState extends State<ExploreScreen>
                     label: Text(category),
                     selected: isSelected,
                     onSelected: (_) => _selectCategory(category),
-                    selectedColor: Colors.black,
+                    selectedColor: const Color(0xFF1268B3),
                     backgroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -627,16 +845,40 @@ class _ExploreScreenState extends State<ExploreScreen>
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '${places.length} yer bulundu',
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.black54,
-                fontWeight: FontWeight.w600,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${places.length} yer bulundu',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
+              if (_placeSort == 'random')
+                IconButton(
+                  tooltip: 'Rastgele sırayı değiştir',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _reshufflePlaces,
+                  icon: const Icon(Icons.shuffle_rounded, size: 19),
+                ),
+              DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _placeSort,
+                  isDense: true,
+                  borderRadius: BorderRadius.circular(12),
+                  style: const TextStyle(fontSize: 12, color: Colors.black, fontWeight: FontWeight.w700),
+                  items: const [
+                    DropdownMenuItem(value: 'nearest', child: Text('Yakınlığa göre')),
+                    DropdownMenuItem(value: 'alphabetical', child: Text('Alfabetik')),
+                    DropdownMenuItem(value: 'random', child: Text('Rastgele')),
+                  ],
+                  onChanged: _selectPlaceSort,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -651,7 +893,6 @@ class _ExploreScreenState extends State<ExploreScreen>
                 final place = places[index];
                 return Card(
                   margin: EdgeInsets.zero,
-                  elevation: 0,
                   color: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -680,9 +921,9 @@ class _ExploreScreenState extends State<ExploreScreen>
                       child: Text(
                         [
                           place.category,
-                          if (place.shortDescription != null &&
-                              place.shortDescription!.trim().isNotEmpty)
-                            place.shortDescription!,
+                          if (place.displayShortDescription != null &&
+                              place.displayShortDescription!.trim().isNotEmpty)
+                            place.displayShortDescription!,
                           if (place.address != null &&
                               place.address!.trim().isNotEmpty)
                             place.address!,
@@ -760,12 +1001,10 @@ class _ExploreScreenState extends State<ExploreScreen>
     }
 
     String eventDate(Event event) {
-      final value = event.startsAt.toLocal();
-      final day = value.day.toString().padLeft(2, '0');
-      final month = value.month.toString().padLeft(2, '0');
-      final hour = value.hour.toString().padLeft(2, '0');
-      final minute = value.minute.toString().padLeft(2, '0');
-      return '$day.$month.${value.year} · $hour:$minute';
+      return DateFormat(
+        'd MMM · HH:mm',
+        'tr_TR',
+      ).format(event.startsAt.toLocal());
     }
 
     String eventPrice(Event event) {
@@ -808,7 +1047,6 @@ class _ExploreScreenState extends State<ExploreScreen>
 
                 return Card(
                   margin: EdgeInsets.zero,
-                  elevation: 0,
                   color: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
@@ -817,10 +1055,32 @@ class _ExploreScreenState extends State<ExploreScreen>
                   child: ListTile(
                     isThreeLine: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    leading: CircleAvatar(
-                      radius: 21,
-                      backgroundColor: const Color(0xFFF0F0EE),
-                      child: Icon(Icons.event_outlined, color: Colors.grey.shade800),
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: SizedBox(
+                        width: 58,
+                        height: 64,
+                        child: event.imageUrl == null ||
+                                event.imageUrl!.trim().isEmpty
+                            ? Container(
+                                color: const Color(0xFFFFEAD5),
+                                child: Icon(
+                                  Icons.event_outlined,
+                                  color: Colors.grey.shade800,
+                                ),
+                              )
+                            : Image.network(
+                                event.imageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: const Color(0xFFFFEAD5),
+                                  child: Icon(
+                                    Icons.event_outlined,
+                                    color: Colors.grey.shade800,
+                                  ),
+                                ),
+                              ),
+                      ),
                     ),
                     title: Text(
                       event.title,
@@ -834,6 +1094,22 @@ class _ExploreScreenState extends State<ExploreScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          if (event.isFeatured)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF0E5),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                                child: const Text(
+                                  'ÖNE ÇIKAN',
+                                  style: TextStyle(color: Color(0xFFB85A18), fontSize: 8, fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                            ),
                           Text('${event.category} · $date', maxLines: 2, overflow: TextOverflow.ellipsis),
                           if (venue.isNotEmpty)
                             Text(venue, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -1094,12 +1370,12 @@ class _PlaceCard extends StatelessWidget {
                           height: 1.1,
                         ),
                       ),
-                      if (place.shortDescription != null) ...[
+                      if (place.displayShortDescription != null) ...[
                         const SizedBox(
                           height: 7,
                         ),
                         Text(
-                          place.shortDescription!,
+                          place.displayShortDescription!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1432,7 +1708,7 @@ class _SmallPill extends StatelessWidget {
         vertical: 5,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F3F1),
+        color: const Color(0xFFFFEAD5),
         borderRadius: BorderRadius.circular(
           15,
         ),

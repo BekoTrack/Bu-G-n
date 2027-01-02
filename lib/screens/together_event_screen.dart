@@ -151,14 +151,19 @@ class _TogetherEventScreenState extends State<TogetherEventScreen> {
         ],
       ));
     } catch (_) {
-      _message('Etkinlik oluşturulamadı. Girişini ve 011 numaralı Supabase migration\'ını kontrol et.');
+      _message('Etkinlik oluşturulamadı. Girişini ve Supabase bağlantısı\'ını kontrol et.');
     } finally { if (mounted) setState(() => _saving = false); }
+  }
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'Tarih belirtilmedi';
+    return '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
 
   Future<void> _shareEvent(Map<String, dynamic> row) async {
     final code = row['invite_code']?.toString() ?? '';
     final date = DateTime.tryParse(row['starts_at']?.toString() ?? '')?.toLocal();
-    final dateText = date == null ? 'Tarih belirtilmedi' : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+    final dateText = _formatDate(date);
     final message = 'Seni BUGÜN uygulamasında oluşturduğum "${row['title']}" etkinliğine davet ediyorum! Cevap vermek için BUGÜN uygulamasında daveti aç.\\n\\nŞehir: ${row['city']}\\nTarih: $dateText\\nBuluşma noktası: ${row['meeting_point'] ?? 'Belirtilmedi'}\\nDavet kodu: $code\\n\\nUygulama: https://play.google.com/store/apps/details?id=tr.bugun.app';
     try {
       await Share.share(message, subject: 'BUGÜN etkinlik daveti');
@@ -205,7 +210,7 @@ class _TogetherEventScreenState extends State<TogetherEventScreen> {
         final date = DateTime.tryParse(row['starts_at']?.toString() ?? '')?.toLocal();
         return AlertDialog(
           title: Text(row['title']?.toString() ?? 'Etkinlik'),
-          content: Text('${row['city']}\\n${date == null ? '' : date.toString()}\\n${row['meeting_point'] ?? 'Buluşma noktası belirtilmemiş'}\\n\\n${row['description'] ?? ''}\\n\\nDavet kodu: ${row['invite_code']}'),
+          content: Text('${row['city']}\\n${_formatDate(date)}\\n${row['meeting_point'] ?? 'Buluşma noktası belirtilmemiş'}\\n\\n${row['description'] ?? ''}\\n\\nDavet kodu: ${row['invite_code']}'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text('KAPAT')),
             if (row['creator_id'] != _client.auth.currentUser?.id) ...[
@@ -276,7 +281,7 @@ class _TogetherEventScreenState extends State<TogetherEventScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F5),
+      backgroundColor: const Color(0xFFFFF0DF),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
         Text('${widget.city} · Birlikte planla', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
@@ -300,9 +305,10 @@ class _TogetherEventScreenState extends State<TogetherEventScreen> {
             return Column(children: rows.map((row) {
               final date = DateTime.tryParse(row['starts_at']?.toString() ?? '')?.toLocal();
               final code = row['invite_code']?.toString() ?? '';
+              final dateText = _formatDate(date);
               return Card(color: Colors.white, child: ListTile(
                 title: Text(row['title']?.toString() ?? 'Etkinlik', style: const TextStyle(fontWeight: FontWeight.w800)),
-                subtitle: Text('${date ?? ''}\nDavet kodu: $code\n${row['meeting_point'] ?? ''}\n${_responseSummary(row)}'),
+                subtitle: Text('$dateText\nDavet kodu: $code\n${row['meeting_point'] ?? ''}\n${_responseSummary(row)}'),
                 isThreeLine: true,
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(tooltip: 'Davet et', icon: const Icon(Icons.share_outlined), onPressed: () => _shareEvent(row)),
