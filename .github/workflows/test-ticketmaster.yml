@@ -20,7 +20,7 @@ jobs:
 
           echo "Ticketmaster API test başlıyor..."
 
-          curl -sS --fail-with-body \
+          curl -sS --fail-with-body --retry 2 --retry-delay 3 --max-time 30 \
             --get "https://app.ticketmaster.com/discovery/v2/events.json" \
             --data-urlencode "apikey=${TICKETMASTER_API_KEY}" \
             --data-urlencode "city=ankara" \
