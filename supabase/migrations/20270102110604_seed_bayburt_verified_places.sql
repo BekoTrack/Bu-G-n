@@ -17,7 +17,7 @@ from (values
  40.3885,40.1509,'aydintepe-yeralti-sehri',
  'Aydıntepe ilçe merkezinin altında, ana kayaya oyulmuş galeriler ve tonozlu odalardan oluşan yeraltı yerleşimi.',
  'Aydıntepe Yeraltı Şehri, ilçe merkezinin altında yüzeyden yaklaşık 2–2,5 metre derinde uzanır. Ana kayaya oyulmuş galeriler, tonozlu odalar ve bu odaları birbirine bağlayan geçitlerden oluşur; yapımında dışarıdan yapı malzemesi kullanılmamıştır. Yapım ve kullanım dönemi kesin olarak belirlenmemiştir; envanter, araştırmacıların Geç Roma / Erken Bizans dönemine ilişkin görüşünü aktarır.',
- 'https://www.karadeniz.gov.tr/aydintepe-yeralti-sehri/','Doğu Karadeniz Kültür Envanteri',
+ 'https://www.karadeniz.gov.tr/aydintepe-yer-alti-sehri-2/','Doğu Karadeniz Kültür Envanteri',
  '["arkeoloji","yeraltı şehri","tarih","kültürel miras"]'
 ),
 (
