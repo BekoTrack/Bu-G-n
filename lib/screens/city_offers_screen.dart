@@ -103,7 +103,7 @@ class _CityOffersScreenState extends State<CityOffersScreen> {
       setState(() => _offers = _load());
       _message('Şehir fırsatı yayınlandı.');
     } catch (_) {
-      _message('Kaydedilemedi. Yönetici yetkisini ve 011 numaralı Supabase migration\'ını kontrol et.');
+      _message('Kaydedilemedi. Yönetici yetkisini ve Supabase bağlantısı\'ını kontrol et.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
