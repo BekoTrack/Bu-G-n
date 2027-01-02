@@ -151,7 +151,7 @@ class _TogetherEventScreenState extends State<TogetherEventScreen> {
         ],
       ));
     } catch (_) {
-      _message('Etkinlik oluşturulamadı. Girişini ve 011 numaralı Supabase migration\'ını kontrol et.');
+      _message('Etkinlik oluşturulamadı. Girişini ve Supabase bağlantısı\'ını kontrol et.');
     } finally { if (mounted) setState(() => _saving = false); }
   }
 
