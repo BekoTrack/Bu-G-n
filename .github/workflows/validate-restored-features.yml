@@ -22,8 +22,13 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check Supabase content refresh function
-        run: deno check supabase/functions/refresh-place-content/index.ts
+      - name: Type-check tracked Supabase Edge Functions
+        run: |
+          deno check supabase/functions/refresh-place-content/index.ts
+          deno check supabase/functions/place-content-worker/index.ts
+          deno check supabase/functions/delete-account/index.ts
+          deno check supabase/functions/activity-invite/index.ts
+          deno check supabase/functions/account-deletion-page/index.ts
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
