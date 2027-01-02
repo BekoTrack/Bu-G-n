@@ -1,5 +1,5 @@
 -- BUGÜN / Ne Yenir? — 81 il x 3 yöresel lezzet (243 kayıt)
--- Test dalı için veri hazırlığıdır; canlı Supabase'e uygulanmaz.
+-- Canlı Supabase'e uygulanmış idempotent başlangıç veri seti; 81 il için 243 yemek kaydı.
 -- Güvenli tekrar çalıştırma: aynı şehir/yemek varsa tekrar eklemez.
 -- Mevcut kayıtları silmez veya değiştirmez; yeni kayıtları mevcut sıralamanın sonuna ekler.
 
@@ -259,4 +259,3 @@ begin
     end if;
   end loop;
 end $$;
-commit;
