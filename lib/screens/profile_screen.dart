@@ -293,17 +293,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: const Text('Gizlilik ve verilerin'),
         content: const SingleChildScrollView(
           child: Text(
-            'BUGÜN’de gizliliğin önemlidir. Uygulama, şehirindeki etkinlikleri ve gezilecek yerleri keşfetmene yardımcı olmak için aşağıdaki bilgileri kullanır.\n\n'
+            'BUGÜN’de gizliliğin önemlidir. Hesap ve keşif özelliklerini sunmak için aşağıdaki bilgiler işlenebilir.\n\n'
             'HESAP VE PROFİL\n'
-            '• Hesap oluşturduğunda e-posta adresin, oturum açma ve hesap güvenliği amacıyla işlenir.\n'
-            '• Profil adın, seçtiğin şehir ve ilgi alanların tercihlerini hesabınla ilişkilendirmek ve sana uygun içerikleri göstermek için saklanır.\n'
-            '• Giriş yapmadan kullandığında seçtiğin şehir ve ilgi alanları cihazında saklanır.\n\n'
-            'KONUM VE UYGULAMA İÇERİĞİ\n'
-            '• Konum erişimi isteğe bağlıdır. İzin verdiğinde konumun yakındaki yerleri bulmak ve mesafeye göre sıralamak için kullanılabilir. Konum izni olmadan da şehir seçerek uygulamayı kullanabilirsin. Uygulama konumunu sürekli arka planda takip etmez.\n'
-            '• Etkinlik, yer ve sinema bilgileri ilgili içerik sağlayıcılarından alınabilir. Harici bilet veya bilgi bağlantılarını açtığında ilgili hizmet sağlayıcının gizlilik koşulları geçerli olur.\n\n'
+            '• Hesap e-posta adresin; sağlarsan profil adın ve görselin, seçtiğin şehir, ilgi alanları ve keşif tercihlerin hesabınla ilişkilendirilir.\n'
+            '• Bu bilgiler Supabase altyapısında saklanır ve şehir/yer önerilerini sunmak için kullanılır.\n\n'
+            'KİŞİSEL NOTLAR VE ETKİNLİKLER\n'
+            '• Kişisel takvim notların ve kaydettiğin yerlere eklediğin notlar hesabına özeldir.\n'
+            '• Oluşturduğun topluluk etkinlikleri diğer uygulama kullanıcılarına gösterilebilir; katılım yanıtların etkinlik sahibi tarafından görülebilir.\n'
+            '• Geri bildirimlerin ve yemek önerilerin yönetici değerlendirmesine iletilir.\n\n'
+            'KONUM VE HARİTA\n'
+            '• Konum erişimi isteğe bağlıdır. İzin verdiğinde yakındaki yerleri bulmak ve mesafeye göre sıralamak için kullanılabilir. Uygulama konumunu sürekli arka planda takip etmez.\n'
+            '• Harita altlıkları OpenStreetMap üzerinden yüklenir; harita isteği sırasında IP adresi ve teknik istek bilgileri bu hizmete iletilebilir.\n\n'
             'VERİLERİNİN KORUNMASI VE TALEPLER\n'
-            '• Hesap ve profil verileri, uygulamanın çalışması için kullanılan Supabase hizmetlerinde işlenir. Bilgilerin reklam amacıyla satılmaz.\n'
-            '• Kişisel verilerinle ilgili bilgi, düzeltme veya silme talebi için berkanilhan596@gmail.com adresinden bize ulaşabilirsin. Hesap silme talebini Profil bölümündeki “Hesabı ve verileri sil” seçeneğinden de başlatabilirsin.\n'
+            '• Bilgilerin reklam amacıyla satılmaz. Kişisel takvim ve yer notları diğer kullanıcılara açılmaz.\n'
+            '• Bilgi, düzeltme veya silme talebi için berkanilhan596@gmail.com adresine ulaşabilir ya da Profil bölümündeki “Hesabı ve verileri sil” seçeneğini kullanabilirsin.\n'
             '• Konum iznini cihaz ayarlarından istediğin zaman değiştirebilirsin.\n\n'
             'Gizlilik soruların için: berkanilhan596@gmail.com',
           ),
