@@ -28,4 +28,3 @@ revoke all on function public.enforce_activity_capacity() from public, anon, aut
 revoke all on function public.notify_activity_host_of_response() from public, anon, authenticated, service_role;
 alter function public.enforce_activity_capacity() set search_path = pg_catalog, public, pg_temp;
 alter function public.notify_activity_host_of_response() set search_path = pg_catalog, public, pg_temp;
-commit;
