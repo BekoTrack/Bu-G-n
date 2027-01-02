@@ -311,7 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             '• Hesap e-posta adresin; sağlarsan profil adın ve görselin, seçtiğin şehir, ilgi alanları ve keşif tercihlerin hesabınla ilişkilendirilir.\n'
             '• Bu bilgiler Supabase altyapısında saklanır ve şehir/yer önerilerini sunmak için kullanılır.\n\n'
             'KİŞİSEL NOTLAR VE ETKİNLİKLER\n'
-            '• Kişisel takvim notların ve kaydettiğin yerlere eklediğin notlar hesabına özeldir.\n'
+            '• Kaydettiğin yerlerin listesi, bu yerlere eklediğin notlar ve kişisel takvim kayıtların hesabına özeldir.\n'
             '• Oluşturduğun topluluk etkinlikleri diğer uygulama kullanıcılarına gösterilebilir; katılım yanıtların etkinlik sahibi tarafından görülebilir.\n'
             '• Geri bildirimlerin ve yemek önerilerin yönetici değerlendirmesine iletilir.\n\n'
             'KONUM VE HARİTA\n'
